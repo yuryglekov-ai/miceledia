@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miceledia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00302b">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Miceledia</title>
+<style>
+/* Оформление: «Ночной бор», сочетание № 219 из «Словаря сочетаний цветов» Сандзо Вада: Jasper Red · Chromium Green · Dusky Green */
+:root{ 
+  --bg:#00302b;--card:#004f46;--ink:#f6f0dd;--mute:#9fc0b3;--line:#0a665b;--tint:#004038;
+  --accent:#eb5324;--on-accent:#fff;--ok:#a9d3a8;--ok-bg:#0e6a5d;
+  --e:#9bd69a;--c:#f0b24a;--i:#9fc0b3;--p:#ff8157;--d:#ff6682;--bar:rgba(0,48,43,.88)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);overscroll-behavior-y:none;color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+#app{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin:0 -4px}
+.back{color:var(--accent);font-size:17px;padding:8px 4px;display:flex;align-items:center;gap:2px}
+.back,.link{color:var(--p)}
+.back svg{width:12px;height:20px}
+.large{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0 2px}
+.sub{color:var(--mute);font-size:15px}
+.bigs{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.big{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:150px;padding:18px;border-radius:20px;background:var(--card);color:var(--ink)}
+.big.pri{background:var(--accent);color:var(--on-accent)}
+.big .bi{width:44px;height:44px;margin-bottom:auto}
+.big .bi svg{width:100%;height:100%}
+.big .bt{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.big .bs{font-size:14px;opacity:.8;line-height:1.35}
+.mini{height:4px;border-radius:2px;background:var(--line);margin:10px 0 14px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--ok);border-radius:2px}
+.search{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:11px;padding:0 10px;height:38px;margin:10px 0 18px}
+.search svg{width:16px;height:16px;color:var(--mute);flex:none}
+.search input{flex:1;border:0;background:none;outline:0;height:100%;min-width:0}
+.search input::placeholder{color:var(--mute)}
+.cap{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin:18px 16px 6px}
+.grp{background:var(--card);border-radius:13px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.row.th{padding-left:12px}
+.row .t{flex:1;min-width:0}
+.row .n{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .l{font-size:13px;color:var(--mute);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .r{color:var(--mute);font-size:16px;display:flex;align-items:center;gap:6px;flex:none}
+.row .r.got{color:var(--ok);font-weight:600}
+.chev{width:8px;height:14px;opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.ico{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
+.thumb{width:46px;height:46px;border-radius:9px;background:var(--tint);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb svg{width:70%;height:70%}
+.chk{width:22px;height:22px;border-radius:50%;background:#a9d3a8;color:#00302b;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+.swatch{display:flex}.swatch i{width:14px;height:14px;border-radius:50%;margin-left:-4px;border:1.5px solid var(--card)}
+.swatch i:first-child{margin-left:0}
+.link{color:var(--accent);font-size:17px;padding:14px 16px;display:block;width:100%}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}
+.bar .cnt{font-size:12px;color:var(--mute)}
+.fab{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.fab svg{width:22px;height:22px}
+.hero{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--tint);display:flex;align-items:center;justify-content:center;margin:6px 0 14px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero svg{width:45%;height:45%}
+h2.title{font-size:28px;font-weight:800;letter-spacing:-.4px;margin:0}
+.latin{font-style:italic;color:var(--mute);margin:2px 0 10px}
+.txt{padding:14px;font-size:16px;line-height:1.45}
+.warn{background:var(--card);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}
+.warn.d{border-color:var(--d)}
+.credit{font-size:12px;color:var(--mute);margin:8px 16px}
+.credit a{color:inherit}
+.step{display:inline-flex;align-items:center;gap:2px;background:var(--tint);border-radius:10px}
+.step button{width:40px;height:36px;font-size:22px;text-align:center;color:var(--p)}
+
+.step span{min-width:34px;text-align:center;font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:var(--on-accent);border-radius:13px;padding:14px;font-weight:700;text-align:center}
+.btn.sec{background:var(--card);color:var(--ink)}
+
+.btn:disabled{opacity:.5}
+.photos{display:flex;gap:8px;padding:12px 14px 0}
+.photos img{width:86px;height:86px;object-fit:cover;border-radius:10px}
+.pad{padding:14px}
+.note{font-size:13px;color:var(--mute);margin:8px 16px}
+.cand{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;position:relative}
+.cand+.cand::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.cand.on{background:var(--ok-bg)}
+.pct{font-weight:800;font-size:19px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:16px 8px}
+.stat b{display:block;font-size:30px;letter-spacing:-.5px}
+.stat small{color:var(--mute);font-size:13px}
+.lock{opacity:.4}
+.empty{color:var(--mute);text-align:center;padding:36px 12px}
+input.t,select.t,textarea.t{width:100%;padding:12px 14px;border:0;background:var(--card);border-radius:12px;outline:0;margin-top:8px}
+.field{font-size:13px;color:var(--mute);margin:14px 16px 0;text-transform:uppercase;letter-spacing:.4px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:var(--bg);border-radius:13px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:528px;margin:0 auto;font-size:15px}
+.toast button{color:var(--bg);font-weight:700;text-decoration:underline}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.x{color:var(--mute);font-size:18px;padding:6px 8px}
+/* вступительная анимация */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .7s ease,visibility .7s;cursor:pointer}
+#splash.out{opacity:0;visibility:hidden}
+#splash .w{display:flex;font-size:clamp(38px,12vw,64px);font-weight:300;letter-spacing:.06em;color:var(--ink)}
+#splash .w span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(10px) scale(.92);animation:emerge 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.09s)}
+#splash .w span:first-child{font-weight:700;color:var(--p)}
+#splash .ln{position:absolute;left:50%;top:calc(50% + clamp(34px,9vw,50px));width:0;height:2px;border-radius:1px;background:var(--p);transform:translateX(-50%);opacity:.8;animation:grow 1.2s ease forwards;animation-delay:1.2s}
+@keyframes emerge{to{opacity:1;filter:blur(0);transform:none}}
+@keyframes grow{to{width:56px}}
+#app,#barw{transition:opacity .8s ease}
+body.booting #app,body.booting #barw{opacity:0}
+@media (prefers-reduced-motion:reduce){#splash .w span{animation-duration:.01s;animation-delay:0s}#splash .ln{animation:none;width:56px}}
+</style>
+</head>
+<body class="booting">
+<div id="splash" aria-hidden="true"><div class="w"><span style="--i:0">M</span><span style="--i:1">i</span><span style="--i:2">c</span><span style="--i:3">e</span><span style="--i:4">l</span><span style="--i:5">e</span><span style="--i:6">d</span><span style="--i:7">i</span><span style="--i:8">a</span></div><div class="ln"></div></div>
+<div id="app"></div>
+<div id="barw"></div>
+<script src="ort/ort.wasm.min.js"></script>
+<script src="ml.js"></script>
+<script>
+"use strict";
+/* ───────── КАТАЛОГ: ru | lat | съедобность | сезон | описание ───────── */
+const RAW = `
+Белый гриб (боровик)|Boletus edulis|e|июн–окт|Шляпка коричневая, ножка булавовидная с белой сеточкой, мякоть белая и на срезе не меняет цвет. Двойник: жёлчный гриб (горький, розовеет трубчатый слой).
+Белый гриб сосновый|Boletus pinophilus|e|июн–окт|Шляпка красновато-коричневая, растёт в сосновых лесах на песках и во мхах.
+Белый гриб дубовый (сетчатый)|Boletus reticulatus|e|май–сен|Шляпка светло-бурая, бархатистая, ножка с крупной сетью. Растёт под дубами и буками, появляется рано.
+Боровик бронзовый|Boletus aereus|e|июн–окт|Тёмная, почти чёрно-бронзовая шляпка, плотная белая мякоть. Тёплые лиственные леса юга Европы и Украины.
+Боровик королевский|Butyriboletus regius|e|июн–сен|Розово-красная шляпка и жёлтая ножка с сеткой, мякоть слегка синеет. Редкий, под охраной в ряде стран.
+Боровик жёлтый (аппендикулатус)|Butyriboletus appendiculatus|e|июн–окт|Жёлто-бурая шляпка, лимонно-жёлтые поры, на срезе синеет. Лиственные леса, часто дубравы.
+Подосиновик красный|Leccinum aurantiacum|e|июн–окт|Шляпка оранжево-красная, ножка с тёмными чешуйками, мякоть на срезе синеет и чернеет. Растёт под осинами.
+Подосиновик жёлто-бурый|Leccinum versipelle|e|июн–окт|Шляпка рыжевато-бурая, ножка с чёрными чешуйками. Растёт в берёзово-осиновых лесах.
+Подосиновик белый (берёзовый)|Leccinum percandidum|e|июл–сен|Светлая шляпка, мякоть на срезе розовеет. Растёт в сырых берёзовых лесах.
+Подосиновик дубовый|Leccinum quercinum|e|июл–окт|Кирпично-красная шляпка, чешуйчатая ножка. Растёт под дубами.
+Подберёзовик обыкновенный|Leccinum scabrum|e|июн–окт|Серо-бурая шляпка, ножка с тёмными чешуйками, мякоть мягкая, на срезе почти не меняет цвет.
+Подберёзовик болотный|Leccinum holopus|e|июл–окт|Белая или светло-кремовая шляпка, растёт на торфяных болотах среди берёз и сфагнума.
+Подберёзовик розовеющий|Leccinum variicolor|e|июл–окт|Пёстрая серо-бурая шляпка, мякоть розовеет на срезе. Влажные берёзовые леса.
+Подберёзовик жёстковатый|Leccinum duriusculum|e|июл–окт|Плотный, шляпка серо-бурая, мякоть краснеет. Растёт под тополями и осинами.
+Пестряк (подосиновик жёлтоножковый)|Leccinellum crocipodium|e|июл–окт|Шляпка с растрескавшейся поверхностью, мякоть темнеет. Тёплые дубравы Украины и Европы.
+Польский гриб (моховик каштановый)|Imleria badia|e|авг–ноя|Каштановая шляпка, лимонно-жёлтые поры, при нажатии синеют. Растёт в хвойных лесах, на мхах.
+Моховик зелёный|Xerocomus subtomentosus|e|июн–окт|Оливково-бурая бархатистая шляпка, крупные жёлтые поры. Лиственные и хвойные леса.
+Моховик красный|Hortiboletus rubellus|e|июл–окт|Малиново-красная шляпка, жёлтые поры, на срезе синеет. Часто по краям дорог.
+Моховик пёстрый (трещиноватый)|Xerocomellus chrysenteron|e|июл–окт|Шляпка с трещинками, в которых виден розоватый слой. Мякоть слегка синеет.
+Моховик паразитический|Pseudoboletus parasiticus|c|июл–сен|Мелкий, растёт на ложных дождевиках. Съедобен, но малоценен.
+Гиропорус каштановый|Gyroporus castaneus|e|июл–окт|Рыжевато-каштановая шляпка, полая ножка, белые поры. Песчаные лиственные леса.
+Гиропорус синеющий|Gyroporus cyanescens|e|июл–окт|Светло-жёлтая шляпка, весь гриб на срезе мгновенно синеет. Песчаные леса под берёзами.
+Дубовик крапчатый|Neoboletus luridiformis|c|июн–окт|Бурая шляпка, красные поры и ножка с красной сеточкой, быстро синеет. Требует тщательной варки.
+Дубовик оливково-бурый|Suillellus luridus|c|июн–окт|Красные поры, ножка с красной сеткой, на срезе синеет. Опасен в сочетании с алкоголем.
+Шишкогриб (строболомицес)|Strobilomyces strobilaceus|c|июл–окт|Шляпка покрыта тёмными крупными чешуйками, на срезе краснеет и чернеет. Редкий.
+Желчный гриб (горчак)|Tylopilus felleus|i|июл–окт|Похож на белый, но поры розовеют, а мякоть невыносимо горькая. Одна ложка портит блюдо.
+Сатанинский гриб|Rubroboletus satanas|p|июл–сен|Бледная шляпка, красные поры, раздутая красно-жёлтая ножка. Ядовит в сыром виде. Редкий, охраняется.
+Боровик Ле Галь|Rubroboletus legaliae|p|июл–сен|Розоватая шляпка, красные поры. Вызывает отравление, как и сатанинский. Редкий.
+Маслёнок обыкновенный|Suillus luteus|e|июн–окт|Слизистая шоколадная шляпка, на ножке кольцо. Перед готовкой снять плёнку. Сосновые леса.
+Маслёнок зернистый|Suillus granulatus|e|июн–ноя|Желтоватая слизистая шляпка, без кольца, на ножке белые капельки. Хвойные молодняки.
+Маслёнок лиственничный|Suillus grevillei|e|июл–окт|Ярко-жёлтая шляпка с кольцом. Растёт только под лиственницей.
+Маслёнок козий (козляк)|Suillus bovinus|e|июл–окт|Рыжеватая шляпка, крупные угловатые поры. Сосновые леса, обильно плодоносит.
+Маслёнок болотный (пёстрый)|Suillus variegatus|e|июл–окт|Рыжая бархатистая шляпка, мякоть синеет. Сосновые леса на песках.
+Маслёнок сибирский|Suillus sibiricus|e|июл–окт|Лимонно-жёлтая шляпка, под кедром и сосной. Сибирь, Урал, встречается и в Европе в культурных посадках.
+Перечный гриб|Chalciporus piperatus|c|июл–окт|Мелкий, рыжеватый, мякоть очень острая на вкус. Используют как приправу.
+Груздь настоящий (сырой)|Lactarius resimus|c|июл–сен|Белая воронковидная шляпка с мохнатым краем, млечный сок едкий. Требует вымачивания, ценен для засолки.
+Груздь чёрный (нигеллус)|Lactarius necator|c|июл–окт|Тёмно-оливковая слизистая шляпка. Для засолки после вымачивания.
+Груздь осиновый|Lactarius controversus|c|июл–окт|Белая шляпка с розовыми зонами, пластинки розоватые. Растёт под осинами и тополями.
+Груздь перечный|Lactarius piperatus|c|июл–окт|Белый, плотный, млечный сок белый, очень острый. Для засолки.
+Груздь жёлтый|Lactarius scrobiculatus|c|июл–окт|Жёлтая шляпка с кольцевыми зонами, мохнатый край. Для засолки после вымачивания.
+Груздь синеющий (красно-бурый)|Lactarius repraesentaneus|c|июл–сен|Крупный жёлтый, с мохнатым краем, сок синеет на воздухе. Север России, Беларусь.
+Рыжик настоящий (сосновый)|Lactarius deliciosus|e|июл–окт|Оранжевая шляпка с зонами, оранжевый сок, на воздухе зеленеет. Лучший гриб для засолки.
+Рыжик еловый|Lactarius deterrimus|e|июл–окт|Оранжево-красный, быстро зеленеет, под елями.
+Рыжик красный (винный)|Lactarius sanguifluus|e|июл–окт|Винно-красный сок, шляпка розовато-серая. Сосновые леса на известковых почвах.
+Волнушка розовая|Lactarius torminosus|c|июл–окт|Розовая шляпка с мохнатым краем и концентрическими кругами. После вымачивания для соления.
+Волнушка белая|Lactarius pubescens|c|июл–окт|Белая с лёгким опушением, растёт под берёзами.
+Горькушка|Lactarius rufus|c|июл–окт|Рыже-красная шляпка, очень едкий сок. После вымачивания для соления.
+Млечник сладкий|Lactarius volemus|e|июл–окт|Оранжево-бурый, белый обильный сок, пахнет рыбой. Съедобен после варки.
+Млечник обыкновенный (рыжевато-бурый)|Lactarius trivialis|c|июл–окт|Серо-лиловая слизистая шляпка. Растёт в ельниках и сырых лесах.
+Млечник камфорный|Lactarius camphoratus|c|авг–окт|Тёмно-красно-бурый, пахнет кумарином. Используют как приправу.
+Млечник пахучий (войлочный)|Lactarius helvus|p|авг–окт|Бледно-розово-бурый, пахнет цикорием. Ядовит в сыром виде.
+Серушка|Lactarius flexuosus|c|авг–окт|Серо-лиловая шляпка с зонами. Хвойные леса.
+Подгруздок белый|Russula delica|e|июл–окт|Белая воронковидная шляпка, сок не выделяется. Для солений.
+Подгруздок чернеющий|Russula adusta|e|июл–окт|Шляпка серо-бурая, мякоть краснеет, затем чернеет.
+Сыроежка зелёная|Russula aeruginea|e|июл–окт|Зелёная шляпка. Растёт под берёзами. Двойник: бледная поганка (имеет кольцо и клубень).
+Сыроежка пищевая|Russula vesca|e|июн–окт|Розовато-коричневая шляпка, у края кожица не доходит до края пластинок.
+Сыроежка сине-жёлтая|Russula cyanoxantha|e|июн–окт|Сине-зелёно-фиолетовая шляпка, эластичные пластинки.
+Сыроежка золотистая|Russula aurea|e|июл–окт|Красная шляпка, жёлтый край, жёлтые пластинки.
+Сыроежка болотная|Russula paludosa|e|июл–окт|Красная шляпка, жёлтая мякоть под кожицей. Хвойные леса и болота.
+Сыроежка жгуче-едкая|Russula emetica|p|июл–окт|Ярко-красная шляпка, острая жгучая мякоть. Вызывает расстройство желудка.
+Сыроежка кроваво-красная|Russula sanguinea|p|июл–окт|Тёмно-красная шляпка, жгучая на вкус, сосновые леса.
+Сыроежка ломкая|Russula fragilis|p|июл–окт|Небольшая, шляпка пурпурная, жгучая мякоть.
+Сыроежка жёлчная|Russula fellea|i|июл–окт|Соломенно-жёлтая, горькая, пахнет яблоками. Не ядовита, но несъедобна.
+Сыроежка бледно-жёлтая|Russula claroflava|c|июл–окт|Лимонно-жёлтая шляпка, на срезе слегка сереет. Растёт у берёз на болотистых местах.
+Шампиньон обыкновенный (луговой)|Agaricus campestris|e|июл–окт|Белая шляпка, розовые, затем коричневые пластинки. Луга и пастбища.
+Шампиньон двуспоровый|Agaricus bisporus|e|круглый год|Культурный, часто в городах. Шляпка белая или коричневая.
+Шампиньон лесной|Agaricus silvaticus|e|авг–ноя|Шляпка с бурыми волокнами, краснеет на изломе. Хвойные леса.
+Шампиньон полевой (большой)|Agaricus arvensis|e|июн–окт|Крупный, белый, пахнет анисом. Не путать с бледной поганкой: у шампиньона пластинки розовые или тёмные.
+Шампиньон августовский|Agaricus augustus|e|июл–сен|Крупный, чешуйчатый, на изломе краснеет, запах миндаля.
+Шампиньон жёлтокожий|Agaricus xanthodermus|p|июн–окт|Основание ножки желтеет при надавливании, запах карболки. Вызывает отравление.
+Шампиньон красноватый|Agaricus placomyces|p|июл–окт|Серые чешуйки, пахнет карболкой. Ядовит.
+Зонтик пёстрый|Macrolepiota procera|e|июл–окт|Высокий, шляпка с чешуйками как зонт, на ножке подвижное кольцо. Шляпку жарят.
+Зонтик румяный|Chlorophyllum rhacodes|c|июл–окт|Мякоть на срезе краснеет. Едят только хорошо проваренным.
+Зонтик девичий|Macrolepiota mastoidea|e|июл–окт|Небольшой, светлый, шляпка с бугорком.
+Лепиота коричнево-красная|Lepiota brunneoincarnata|d|авг–окт|Небольшая, шляпка с розоватыми чешуйками. Смертельно ядовита, содержит амантин.
+Лепиота гребенчатая|Lepiota cristata|p|июл–окт|Мелкая, чешуйки красно-бурые, неприятный запах. Не употреблять.
+Дождевик жемчужный|Lycoperdon perlatum|e|июл–окт|Белый, покрыт мелкими шипиками. Съедобен, пока мякоть белая и плотная.
+Дождевик грушевидный|Lycoperdon pyriforme|e|июл–ноя|Мелкий, растёт группами на гнилой древесине. Съедобен в молодости.
+Головач гигантский|Calvatia gigantea|e|авг–окт|Огромный белый шар. Съедобен, пока мякоть белая.
+Головач продолговатый|Calvatia excipuliformis|e|авг–окт|Булавовидный, выше ножки. Съедобен молодым.
+Ложный дождевик обыкновенный|Scleroderma citrinum|p|июл–окт|Жёлтая бугристая корка, мякоть тёмная, твёрдая. Ядовит.
+Земляная звезда|Geastrum triplex|i|авг–ноя|Раскрывающаяся звёздочка. Несъедобна.
+Опёнок осенний|Armillaria mellea|e|авг–окт|Шляпка с чешуйками, на ножке плёнчатое кольцо. Растёт на пнях группами. Варить минимум 20 минут.
+Опёнок тёмный|Armillaria ostoyae|e|авг–окт|Тёмный, крупнее осеннего, с густыми чешуйками. Хвойные леса.
+Опёнок толстоногий|Armillaria gallica|e|авг–ноя|Утолщённая ножка, часто на гнилых корнях. Вариабельный.
+Опёнок луговой (маразмиус)|Marasmius oreades|e|июн–окт|Небольшой, охристый, растёт «ведьмиными кругами» на траве.
+Опёнок летний|Kuehneromyces mutabilis|e|май–ноя|Медово-коричневая шляпка с двухцветностью, кольцо. Двойник: галерина окаймлённая (смертельно ядовита).
+Зимний опёнок (фламмулина)|Flammulina velutipes|e|окт–март|Оранжево-бурая шляпка, ножка бархатисто-чёрная. Растёт зимой на пнях лиственных деревьев.
+Ложноопёнок серно-жёлтый|Hypholoma fasciculare|p|апр–ноя|Серно-жёлтая шляпка, пластинки зеленеют, горький вкус. Ядовит.
+Ложноопёнок кирпично-красный|Hypholoma sublateritium|c|авг–ноя|Кирпичная шляпка, мякоть желтоватая. В ряде стран считается съедобным, но без вкуса.
+Галерина окаймлённая|Galerina marginata|d|июн–ноя|Мелкая, медовая, кольцо плёнчатое. Смертельно ядовита, содержит амантин. Часто путают с опятами.
+Лисичка обыкновенная|Cantharellus cibarius|e|июн–окт|Яично-жёлтая воронка, складки спускаются на ножку, запах абрикоса. Двойник: ложная лисичка (оранжевая, пластинки частые).
+Лисичка жёлтая|Cantharellus lutescens|e|авг–ноя|Более тёмная, ножка желтовато-оранжевая. Хвойные леса.
+Лисичка трубчатая|Craterellus tubaeformis|e|авг–ноя|Мелкая, дымчато-бурая, с жёлтой ножкой.
+Лисичка серая (трубный гриб)|Craterellus cornucopioides|e|июл–ноя|Чёрная труба, рожок изобилия. Лиственные леса.
+Лисичка аметистовая|Cantharellus amethysteus|e|июл–окт|С лиловатыми чешуйками. Редкая.
+Лисичка ложная|Hygrophoropsis aurantiaca|c|июл–ноя|Оранжевая, пластинки ветвятся, ножка тонкая. Условно съедобна, малоценна.
+Рогатик пестиковый (булавовидный)|Clavariadelphus pistillaris|c|авг–окт|Булавовидный, жёлто-коричневый, до 20 см. Горьковатый.
+Рогатик (рамария) красивая|Ramaria formosa|p|авг–окт|Розово-жёлтый коралл. Ядовит, слабит.
+Рамария жёлтая|Ramaria flava|c|июл–окт|Лимонно-жёлтый коралл, молодой съедобен.
+Рамария капустная|Ramaria botrytis|e|авг–окт|Беловатый коралл с розовыми кончиками. Съедобна молодой.
+Ежовик гребенчатый|Hericium erinaceus|e|авг–ноя|Белая «борода» из шипов на стволах лиственных деревьев. Охраняется в ряде стран.
+Ежовик коралловидный|Hericium coralloides|e|авг–окт|Ветвистый, белый, с шипиками. Охраняется в Европе.
+Ежовик жёлтый (гидн)|Hydnum repandum|e|июл–ноя|Шляпка кремовая, снизу не пластинки, а шипики. Нет ядовитых двойников.
+Ежовик рыжеватый|Hydnum rufescens|e|июл–ноя|Мельче жёлтого, рыжеватый.
+Ежовик пёстрый (черепичатый)|Sarcodon imbricatus|c|авг–окт|Тёмно-бурая шляпка с грубыми чешуйками, шипики снизу. Горчит у старых.
+Чешуйчатка обыкновенная|Pholiota squarrosa|c|авг–окт|Желтовато-бурая с острыми чешуйками. Запах редьки, на стволах.
+Чешуйчатка золотистая|Pholiota aurivella|i|авг–окт|Золотисто-жёлтая слизистая. Несъедобна.
+Золотистая чешуйчатка|Phaeolepiota aurea|c|авг–окт|Крупная, охристая, кольцо, пахнет миндалём. Съедобность спорна.
+Вешенка обыкновенная|Pleurotus ostreatus|e|апр–ноя|Серая раковина, растёт на деревьях группами. Пластинки сбегают на короткую ножку.
+Вешенка лёгочная|Pleurotus pulmonarius|e|июн–окт|Светлее обыкновенной, мельче. Лиственные деревья.
+Вешенка степная (королевская)|Pleurotus eryngii|e|апр–июн|Растёт на корнях зонтичных в степи. Крупная, толстая ножка.
+Вешенка рожковидная|Pleurotus cornucopiae|e|май–окт|Воронковидная кремовая, растёт на вязах и клёнах.
+Гриб-осенник (панеллюс поздний)|Sarcomyxa serotina|c|окт–ноя|Зеленовато-бурый, мохнатый, на гнилой древесине осенью.
+Рядовка серая|Tricholoma portentosum|e|сен–ноя|Серая, липкая шляпка с жёлтым оттенком. Хвойные леса осенью.
+Зелёнушка (рядовка зелёная)|Tricholoma equestre|p|авг–нояб|Раньше считалась съедобной, но может вызывать рабдомиолиз. Не рекомендуется.
+Рядовка фиолетовая (леписта голая)|Lepista nuda|c|сен–нояб|Фиолетовая, пахнет цветами. Варить обязательно.
+Рядовка фиолетовоножковая|Lepista personata|c|сен–нояб|Беловатая шляпка с лиловой ножкой. Луга, обочины.
+Рядовка тополёвая|Tricholoma populinum|e|сен–окт|Крупная, плотная, под тополями.
+Рядовка земляная (серая)|Tricholoma terreum|c|авг–нояб|Серая, мелкая, хвойные леса. Съедобна, но малоценна.
+Рядовка жёлто-бурая|Tricholoma fulvum|c|сен–нояб|Рыжеватая, слизистая, под берёзами. Горчит.
+Рядовка мыльная|Tricholoma saponaceum|i|авг–нояб|Запах мыла, мякоть краснеет. Несъедобна.
+Рядовка тигровая|Tricholoma pardinum|p|авг–нояб|Крупная, с серыми чешуйками. Ядовита.
+Рядовка остроконечная (полосатая)|Tricholoma virgatum|i|авг–нояб|Конический бугорок, жгучий вкус.
+Рядовка майская|Calocybe gambosa|e|апр–июн|Белая, пахнет мукой, растёт кругами весной.
+Рядовка скученная|Lyophyllum decastes|e|авг–окт|Серо-бурая, растёт пучками на открытых местах.
+Рядовка красно-жёлтая|Tricholomopsis rutilans|i|июл–ноя|Багряно-лиловая, на пнях хвойных. Горькая.
+Говорушка серая (гигрофор)|Clitocybe nebularis|c|сен–нояб|Серая, воронковидная, пахнет приторно. Вызывает расстройства у некоторых.
+Говорушка беловатая|Clitocybe dealbata|p|авг–нояб|Мелкая белая, на лугах. Содержит мускарин, ядовита.
+Говорушка воронковидная|Infundibulicybe gibba|e|июн–окт|Светлая воронка, запах миндаля. Лесные тропинки.
+Говорушка ручейковая|Clitocybe rivulosa|p|авг–нояб|Белёсая, на травах. Ядовита, мускарин.
+Мухомор красный|Amanita muscaria|p|июл–нояб|Красная шляпка с белыми хлопьями. Ядовит, галлюциногенный.
+Мухомор пантерный|Amanita pantherina|p|июл–окт|Бурая шляпка с белыми хлопьями. Ядовит.
+Мухомор серо-розовый (краснеющий)|Amanita rubescens|c|июл–окт|Мякоть краснеет на срезе. Съедобен только после варки. Путают с пантерным.
+Мухомор королевский|Amanita regalis|p|июл–сен|Бурая шляпка с белыми хлопьями, Север. Ядовит.
+Мухомор порфировый|Amanita porphyria|p|июл–окт|Серовато-пурпурный, хвойные леса. Ядовит.
+Мухомор толстый|Amanita spissa|c|июл–окт|Серый, плотный, с корневидным основанием. Малоценен, легко спутать с пантерным.
+Мухомор цитриновый (зеленоватый)|Amanita citrina|p|июл–окт|Лимонно-жёлтый, запах сырого картофеля. Малоядовит.
+Мухомор вонючий (белая поганка)|Amanita virosa|d|июл–окт|Белый, с кольцом и мешком у основания. Смертельно ядовит.
+Бледная поганка|Amanita phalloides|d|июл–окт|Оливково-зелёная шляпка, кольцо, мешок у основания. Смертельно ядовита, самый опасный гриб.
+Поганка весенняя|Amanita verna|d|июн–авг|Белая, смертельно ядовита. Двойник шампиньонов.
+Мухомор Цезаря (королевский)|Amanita caesarea|e|июл–окт|Оранжево-красная шляпка, жёлтые пластинки. Юг Украины, Европа. Не путать с красным мухомором.
+Поплавок серый|Amanita vaginata|c|июл–окт|Серая шляпка с бороздками, без кольца. После варки.
+Поплавок оранжево-коричневый|Amanita fulva|c|июл–окт|Оранжевая шляпка, без кольца.
+Поплавок шафрановый|Amanita crocea|c|июл–окт|Шафрановый, ножка с чешуйками, без кольца.
+Паутинник фиолетовый|Cortinarius violaceus|c|июл–окт|Тёмно-фиолетовый, весь покрыт чешуйками. Малоценен.
+Паутинник красивейший (горный)|Cortinarius rubellus|d|авг–окт|Оранжево-бурый, острый бугорок. Смертельно ядовит, поражает почки.
+Паутинник оранжево-красный|Cortinarius orellanus|d|авг–окт|Рыже-оранжевый. Смертельно ядовит, отравление проявляется через несколько дней.
+Паутинник слизистый|Cortinarius collinitus|c|авг–окт|Охристый, слизистый. Растёт в ельниках.
+Колпак кольчатый|Cortinarius caperatus|e|авг–окт|Рыжая шляпка с морщинками и кольцом. Хвойные леса.
+Паутинник опоясанный|Cortinarius armillatus|c|авг–окт|Кирпичный, на ножке красные пояски. Растёт под берёзами.
+Энтолома ядовитая|Entoloma sinuatum|p|июл–окт|Крупная, бледная, запах муки. Тяжёлое отравление. Двойник: рядовка майская, шампиньон.
+Энтолома щитовидная (подслива)|Entoloma clypeatum|c|апр–июн|Растёт у плодовых деревьев (слива, вишня). Пахнет мукой.
+Волоконница Патуйяра|Inocybe patouillardii|p|май–окт|Белая, краснеющая. Содержит мускарин, опасна.
+Волоконница землисто-пластинчатая|Inocybe geophylla|p|июл–окт|Белая шелковистая. Ядовита.
+Мицена чистая|Mycena pura|p|июл–ноя|Лилово-розоватая, пахнет редькой. Слабо ядовита.
+Свинушка тонкая|Paxillus involutus|p|июл–окт|Бурая воронка, мякоть темнеет. Накапливает токсины, считается ядовитой.
+Лаковица розовая|Laccaria laccata|e|июл–ноя|Мелкая, лакового-розового цвета. Съедобна, малоценна.
+Лаковица двуцветная|Laccaria bicolor|e|июл–ноя|Тёмно-лиловая ножка и пластинки. Хвойные леса.
+Лаковица аметистовая|Laccaria amethystina|e|июл–ноя|Ярко-фиолетовая, в сырых лесах.
+Мокруха еловая|Gomphidius glutinosus|e|июл–окт|Слизистая серовато-фиолетовая шляпка. Слизь снять.
+Мокруха пятнистая|Gomphidius maculatus|e|июл–окт|Под лиственницей, с тёмными пятнами.
+Гигрофор поздний|Hygrophorus hypothejus|e|окт–ноя|Бурая слизистая шляпка, оранжевые пластинки. Появляется поздней осенью в хвойных лесах.
+Гигрофор розовый|Hygrophorus pudorinus|c|авг–окт|Розоватый, пахнет смолой. Под хвойными.
+Гигрофор белоснежный|Hygrophorus eburneus|e|сен–нояб|Белый, слизистый, под буками и дубами.
+Гигрофор красноватый|Hygrophorus russula|e|сен–нояб|Винно-красная шляпка, крупный, в дубравах.
+Гебелома горчичная|Hebeloma crustuliniforme|p|авг–окт|Светлая, пахнет редькой, горькая. Ядовита.
+Навозник белый (шампиньон чернильный)|Coprinus comatus|e|май–ноя|Белая цилиндрическая шляпка, чернеет и растекается. Собирать молодым и сразу готовить.
+Навозник серый|Coprinopsis atramentaria|c|май–ноя|Серый, нельзя с алкоголем. Реакция проявляется за 2 дня.
+Навозник мерцающий|Coprinellus micaceus|c|май–ноя|Охристый, в пучках на пнях, с блёстками.
+Псатирелла Кандоля|Psathyrella candolleana|c|май–окт|Хрупкая светлая шляпка. Малоценная.
+Строфария сине-зелёная|Stropharia aeruginosa|p|июл–окт|Слизистая сине-зелёная шляпка. Слабо ядовита.
+Строфария морщинисто-кольцевая|Stropharia rugosoannulata|e|июн–окт|Крупная винно-бурая шляпка. Культивируется.
+Лысина остроконическая|Psilocybe semilanceata|p|авг–нояб|Галлюциногенный гриб с острым бугорком. Запрещён к употреблению и хранению.
+Трутовик серно-жёлтый (курица)|Laetiporus sulphureus|c|июн–сен|Яркие жёлто-оранжевые «полки» на деревьях. Едят только молодые края.
+Трутовик чешуйчатый (пёстрый)|Cerioporus squamosus|c|май–сен|Крупный, светлый, с бурыми чешуйками. Молодой съедобен.
+Трутовик настоящий (копытный)|Fomes fomentarius|i|круглый год|Копытообразный, твёрдый. Раньше делали трут.
+Чага (берёзовый гриб)|Inonotus obliquus|i|круглый год|Чёрный нарост на берёзе. Используют в народной медицине, как чай.
+Трутовик берёзовый|Fomitopsis betulina|i|круглый год|Белая подушка на берёзе. Несъедобен.
+Трутовик окаймлённый|Fomitopsis pinicola|i|круглый год|Растёт на хвойных, с красно-оранжевой каймой.
+Траметес разноцветный (турецкий хвост)|Trametes versicolor|i|круглый год|Полоски разных цветов на пнях. Применяется в медицине.
+Рейши (трутовик лакированный)|Ganoderma lucidum|i|июл–окт|Блестящая красно-коричневая шляпка. Используется в восточной медицине.
+Трутовик плоский|Ganoderma applanatum|i|круглый год|Плоский, растёт на деревьях. Из его пор появляется коричневая пыль.
+Грифола курчавая (гриб-баран)|Grifola frondosa|e|сен–нояб|Кустистая масса серых шляпок у основания дубов. Съедобна молодой.
+Мерипилус гигантский|Meripilus giganteus|c|июл–окт|Многослойные бурые шляпки у основания пней. Молодой съедобен.
+Печёночница обыкновенная|Fistulina hepatica|e|авг–ноя|Красный «язык» на дубе, на разрезе как мясо. Кислая мякоть.
+Спарассис курчавый (грибная капуста)|Sparassis crispa|e|авг–окт|Кремовый шар из завитков у основания сосен. Ценный съедобный гриб.
+Иудино ухо (аурикулярия)|Auricularia auricula-judae|e|круглый год|Коричневое ухо на бузине. Съедобен после обработки.
+Дрожалка листоватая|Tremella foliacea|i|авг–нояб|Жёлто-бурая студенистая масса. Малоценна.
+Экзидия железистая|Exidia glandulosa|i|круглый год|Чёрная студенистая на лиственных ветках.
+Сморчок обыкновенный|Morchella esculenta|c|апр–май|Шляпка ячеистая, ножка полая. Требует варки, сырым ядовит.
+Сморчок конический|Morchella conica|c|апр–май|Остроконический, ребристый. Варить 10–15 минут и слить отвар.
+Сморчок высокий|Morchella elata|c|апр–май|Тёмная коническая шляпка, ножка светлая. Опушки лесов.
+Сморчковая шапочка|Verpa bohemica|c|апр–май|Шляпка свисает свободно. Условно съедобна.
+Строчок обыкновенный|Gyromitra esculenta|c|апр–май|Морщинистая бурая шляпка. Содержит гиромитрин, смертельно ядовит сырым. Варить дважды, отвар слить.
+Строчок гигантский|Gyromitra gigas|c|апр–май|Крупный, светлый. Условно съедобен после варки.
+Лопастник курчавый|Helvella crispa|c|июл–ноя|Беловатая «седловидная» шапочка, ребристая ножка. Съедобен после варки.
+Лопастник чёрный (ямчатоножковый)|Helvella lacunosa|c|июл–ноя|Серо-чёрная седловидная шляпка. После варки.
+Дисцина венозная|Disciotis venosa|c|апр–май|Чашевидная с жилками, пахнет хлоркой. После варки.
+Алеврия оранжевая|Aleuria aurantia|e|июл–окт|Оранжевая чашка на почве. Съедобна, малоценна.
+Саркосцифа алая|Sarcoscypha coccinea|c|мар–апр|Ярко-красная чашка на ветках, весной.
+Трюфель летний|Tuber aestivum|e|июн–окт|Подземный клубень с чёрной бугристой поверхностью. Ценный деликатес. Находят с помощью собак и свиней.
+Трюфель чёрный перигорский|Tuber melanosporum|e|ноя–мар|Подземный гриб юга Европы. Один из самых дорогих.
+Трюфель белый (пьемонтский)|Tuber magnatum|e|окт–дек|Крайне редкий и очень дорогой, Италия, Балканы.
+Веселка обыкновенная|Phallus impudicus|c|май–окт|Ножка в слизи, пахнет падалью. «Яйцо» едят.
+Решётчатник красный|Clathrus ruber|i|июн–ноя|Красная решётка с неприятным запахом. Юг Европы, Украина.
+Мутинус собачий|Mutinus caninus|i|июл–окт|Тонкая розовая ножка с оливковой головкой. Несъедобен.
+Ксерула корнеющая|Hymenopellis radicata|c|июн–окт|Слизистая шляпка, длинная корневидная ножка. Шляпки съедобны.
+Гомфус булавовидный|Gomphus clavatus|c|авг–окт|Воронковидный, фиолетовый с морщинками. Охраняется в ряде стран.
+Гриб-овца (альбатреллус овечий)|Albatrellus ovinus|e|июл–окт|Светлый, плотный, с трубчатым слоем. Хвойные леса.
+Коллибия маслянистая|Rhodocollybia butyracea|c|июл–окт|Кожистая, маслянистая шляпка, красно-бурая. Хвойные леса.
+Коллибия лесолюбивая|Gymnopus dryophilus|c|май–окт|Мелкая, светлая, на лесной подстилке.
+Мегаколлибия плоская|Megacollybia platyphylla|i|май–окт|Серая шляпка, на подстилке из гниющей древесины. Несъедобна.
+Шиитаке|Lentinula edodes|e|круглый год|Коричневая шляпка с белыми чешуйками. Культивируется, в природе у нас не встречается.
+Агроцибе тополёвая|Agrocybe aegerita|e|апр–ноя|Бурая шляпка, колечко на ножке, растёт на тополях.
+Агроцибе ранняя|Agrocybe praecox|c|май–июн|Охристая, у садов и на лугах. Малоценна.
+Омфалот масляный|Omphalotus olearius|p|авг–нояб|Оранжевый, растёт на пнях, светится в темноте. Ядовит. Юг Европы, Украина.
+Гимнопил великолепный|Gymnopilus junonius|i|июл–нояб|Крупный, жёлто-рыжий, растёт на пнях. Горький.
+Пецица пузыреватая|Peziza vesiculosa|i|июн–окт|Желтоватая чаша на навозе. Несъедобна.
+`;
+
+const ED = {
+  e:{n:"Съедобные",one:"Съедобный",var:"--e"},
+  c:{n:"Условно съедобные",one:"Условно съедобный",var:"--c"},
+  i:{n:"Несъедобные",one:"Несъедобный",var:"--i"},
+  p:{n:"Ядовитые",one:"Ядовитый",var:"--p"},
+  d:{n:"Смертельно ядовитые",one:"Смертельно ядовитый",var:"--d"}
+};
+function cleanName(s){return s.replace(/^.*?\.\.\.\s*/,"").trim();}
+const CATALOG=[];
+(function(){
+  const seen=new Set();
+  RAW.split("\n").forEach(line=>{
+    line=line.trim(); if(!line) return;
+    const p=line.split("|"); if(p.length<5) return;
+    let id=p[1].trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    if(seen.has(id)) id+="-"+CATALOG.length;
+    seen.add(id);
+    CATALOG.push({id, ru:cleanName(p[0]), lat:p[1].trim(), ed:p[2].trim(), season:p[3].trim(), desc:p.slice(4).join("|").trim()});
+  });
+})();
+
+/* ───────── утилиты ───────── */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=ts=>new Date(ts).toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"});
+const CHEV='<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>';
+const BACK='<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>';
+function mush(){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 54C12 28 30 12 50 12s38 16 38 42z" fill="var(--accent)" opacity=".75"/><circle cx="34" cy="34" r="5" fill="#fff" opacity=".6"/><circle cx="60" cy="28" r="4" fill="#fff" opacity=".6"/><circle cx="68" cy="44" r="5" fill="#fff" opacity=".6"/><path d="M38 54h24l-3 32c0 4-4 6-9 6s-9-2-9-6z" fill="var(--line)"/></svg>`;
+}
+function resizeImage(file,maxSide,quality){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,maxSide/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>b?res({blob:b,dataUrl:c.toDataURL("image/jpeg",quality)}):rej(new Error("resize")),"image/jpeg",quality);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("Не удалось прочитать фото"));};
+    img.src=url;
+  });
+}
+
+/* ───────── хранилище: db (если есть) иначе localStorage ───────── */
+const Store={
+  finds:new Map(), custom:new Map(), mode:"local", db:null, listeners:new Set(),
+  idb(){return new Promise((res,rej)=>{const r=indexedDB.open("miceledia",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async init(){
+    try{
+      this.db=await this.idb();
+      const st=this.db.transaction("kv").objectStore("kv");
+      const get=k=>new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});
+      const [f,c]=await Promise.all([get("finds"),get("custom")]);
+      this.finds=new Map(Object.entries(f||{})); this.custom=new Map(Object.entries(c||{}));
+    }catch(e){this.db=null;this.loadLocal();}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+    this.emit();
+  },
+  loadLocal(){try{const j=JSON.parse(localStorage.getItem("miceledia-data")||"{}");this.finds=new Map(Object.entries(j.finds||{}));this.custom=new Map(Object.entries(j.custom||{}));}catch(e){}},
+  saveLocal(){try{localStorage.setItem("miceledia-data",JSON.stringify({finds:Object.fromEntries(this.finds),custom:Object.fromEntries(this.custom)}));}catch(e){toast("Не удалось сохранить: нет места");}},
+  persist(){
+    if(this.db){
+      try{const st=this.db.transaction("kv","readwrite").objectStore("kv");st.put(Object.fromEntries(this.finds),"finds");st.put(Object.fromEntries(this.custom),"custom");return;}catch(e){}
+    }
+    this.saveLocal();
+  },
+  emit(){this.listeners.forEach(f=>f());},
+  async put(id,data){(id.startsWith("f_")?this.finds:this.custom).set(id,data);this.persist();this.emit();},
+  async del(id){(id.startsWith("f_")?this.finds:this.custom).delete(id);this.persist();this.emit();}
+};
+
+/* ───────── модель ───────── */
+let IMG={};
+function allSpecies(){
+  const extra=[...Store.custom.entries()].map(([k,v])=>({id:k,ru:v.ru,lat:v.lat||"",ed:v.ed||"i",season:v.season||"",desc:v.desc||"Добавлено мной.",custom:true}));
+  return CATALOG.concat(extra);
+}
+function findsFor(sid){return [...Store.finds.entries()].filter(([k,v])=>v.sid===sid).map(([k,v])=>({id:k,...v})).sort((a,b)=>b.ts-a.ts);}
+function countFor(sid){let n=0;Store.finds.forEach(v=>{if(v.sid===sid)n+=v.qty||0;});return n;}
+function wikiImg(sid){return IMG[sid]?IMG[sid].img:null;}
+function thumbFor(sid){return wikiImg(sid)||(findsFor(sid).find(x=>x.thumb)||{}).thumb||null;}
+function credit(sid){
+  const c=IMG[sid]; if(!c) return "";
+  const a=(c.author||"автор не указан").slice(0,80);
+  const link=c.src&&c.src.startsWith("https://")?`<a href="${esc(c.src)}" target="_blank" rel="noopener">Wikimedia Commons</a>`:"Wikimedia Commons";
+  return `<div class="credit">Фото: ${esc(a)}${c.license?", "+esc(c.license):""} · ${link}</div>`;
+}
+function strip(f){const {id,...r}=f;return r;}
+function newId(){return "f_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+async function addFind(sid,qty,thumb,note){const id=newId();await Store.put(id,{sid,qty,ts:Date.now(),thumb:thumb||"",note:note||""});return id;}
+async function adjust(sid,delta){
+  if(delta>0){
+    const m=findsFor(sid).find(f=>f.manual&&new Date(f.ts).toDateString()===new Date().toDateString());
+    if(m) await Store.put(m.id,{...strip(m),qty:(m.qty||0)+delta});
+    else await Store.put(newId(),{sid,qty:delta,ts:Date.now(),manual:true,thumb:"",note:""});
+  }else{
+    const f=findsFor(sid)[0]; if(!f) return;
+    if((f.qty||0)>1) await Store.put(f.id,{...strip(f),qty:f.qty-1}); else await Store.del(f.id);
+  }
+}
+
+/* ───────── навигация ───────── */
+const nav=[{v:"start"}];
+const cur=()=>nav[nav.length-1];
+function go(r){nav.push(r);window.scrollTo(0,0);render();}
+function back(){if(nav.length>1)nav.pop();window.scrollTo(0,0);render();}
+let UIq="";
+
+function stats(){
+  const sp=allSpecies(); const got=sp.filter(s=>countFor(s.id)>0);
+  let total=0; Store.finds.forEach(v=>total+=v.qty||0);
+  return {sp,got,total};
+}
+const FOLDER_TITLES={got:"Собранные",new:"Не собранные",all:"Все грибы",e:"Съедобные",c:"Условно съедобные",i:"Несъедобные",p:"Ядовитые",d:"Смертельно ядовитые"};
+function folderList(key){
+  return allSpecies().filter(s=>{
+    const n=countFor(s.id);
+    if(key==="got") return n>0;
+    if(key==="new") return n===0;
+    if(key==="all") return true;
+    return s.ed===key;
+  });
+}
+function matchQ(s,q){q=q.trim().toLowerCase();return !q||s.ru.toLowerCase().includes(q)||s.lat.toLowerCase().includes(q);}
+
+/* ───────── части интерфейса ───────── */
+function specRow(s){
+  const n=countFor(s.id), th=thumbFor(s.id);
+  return `<button class="row th" data-open="${esc(s.id)}">
+    <span class="thumb">${th?`<img src="${esc(th)}" alt="" loading="lazy">`:mush()}</span>
+    <span class="t"><div class="n">${esc(s.ru)}</div><div class="l">${esc(s.lat)}</div></span>
+    <span class="r ${n>0?"got":""}">${n>0?`×${n} <span class="chk">✓</span>`:`<span class="dot" style="background:var(${(ED[s.ed]||ED.i).var})"></span>`}</span></button>`;
+}
+function bar(){
+  $("#barw").innerHTML=`<div class="bar"><div class="in"><span class="cnt">${allSpecies().length} грибов</span><button class="fab" id="scanb" aria-label="Определить по фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div></div>`;
+  $("#scanb").onclick=()=>go({v:"scan"});
+}
+const SEARCH_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+function bindOpen(root){root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>go({v:"detail",id:b.dataset.open}));}
+
+/* ───────── Стартовый экран ───────── */
+function renderStart(){
+  const {sp,got}=stats();
+  $("#app").innerHTML=`
+    <div class="nav"><span></span></div>
+    <div class="large" style="margin-top:28px">Miceledia</div>
+    <div class="sub">Собрано ${got.length} из ${sp.length} видов</div>
+    <div class="mini"><i style="width:${sp.length?got.length/sp.length*100:0}%"></i></div>
+    <div class="bigs">
+      <button class="big pri" id="b-scan"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></span><span class="bt">Определить гриб</span><span class="bs">Сфотографируйте находку: вид определится сам и отметится собранным</span></button>
+      <button class="big" id="b-cat"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="bt">Искать в каталоге</span><span class="bs">${sp.length} грибов с фото и описанием</span></button>
+    </div>
+    <div class="grp" style="margin-top:22px"><button class="row" id="b-got"><span class="ico">✓</span><span class="t"><div class="n">Собранные</div></span><span class="r">${got.length}${CHEV}</span></button></div>
+    <div class="note" id="offl" style="margin-top:14px"></div>`;
+  updOffline();
+  $("#b-scan").onclick=()=>go({v:"scan"});
+  $("#b-cat").onclick=()=>{go({v:"home"});const q=$("#q");if(q)q.focus();};
+  $("#b-got").onclick=()=>go({v:"list",key:"got"});
+  $("#barw").innerHTML="";
+}
+
+/* ───────── Главная ───────── */
+function renderHome(){
+  const {sp,got}=stats();
+  $("#app").innerHTML=`
+    <div class="nav"><button class="back" id="bk">${BACK}Главная</button></div>
+    <div class="large">Каталог</div>
+    <div class="sub">Собрано ${got.length} из ${sp.length} видов</div>
+    <div class="mini"><i style="width:${sp.length?got.length/sp.length*100:0}%"></i></div>
+    <label class="search">${SEARCH_SVG}<input id="q" type="search" placeholder="Поиск" value="${esc(UIq)}"></label>
+    <div id="res"></div>`;
+  $("#bk").onclick=back;
+  const q=$("#q"); q.oninput=()=>{UIq=q.value;homeRes();};
+  homeRes(); bar();
+}
+function homeRes(){
+  const w=$("#res"); if(!w) return;
+  const {sp,got}=stats();
+  if(UIq.trim()){
+    const l=sp.filter(s=>matchQ(s,UIq));
+    w.innerHTML=l.length?`<div class="grp">${l.slice(0,80).map(specRow).join("")}</div>${l.length>80?`<div class="note">Показаны первые 80 из ${l.length}</div>`:""}`:`<div class="empty">Ничего не найдено</div>`;
+    bindOpen(w); return;
+  }
+  const cnt={};sp.forEach(s=>cnt[s.ed]=(cnt[s.ed]||0)+1);
+  const fr=(k,label,icon,n)=>`<button class="row" data-f="${k}"><span class="ico">${icon}</span><span class="t"><div class="n">${label}</div></span><span class="r">${n}${CHEV}</span></button>`;
+  const dr=k=>`<button class="row" data-f="${k}"><span class="dot" style="background:var(${ED[k].var})"></span><span class="t"><div class="n">${ED[k].n}</div></span><span class="r">${cnt[k]||0}${CHEV}</span></button>`;
+  w.innerHTML=`
+    <div class="grp">
+      ${fr("got","Собранные","✓",got.length)}
+      ${fr("new","Не собранные","○",sp.length-got.length)}
+      <button class="row" data-s="stats"><span class="ico">★</span><span class="t"><div class="n">Итоги и достижения</div></span><span class="r">${CHEV}</span></button>
+    </div>
+    <div class="cap">По съедобности</div>
+    <div class="grp">${["e","c","i","p","d"].map(dr).join("")}</div>
+    <div class="cap">Каталог</div>
+    <div class="grp">${fr("all","Все грибы","≡",sp.length)}<button class="link" id="addc">Добавить свой гриб…</button></div>
+    <div class="note">Все данные хранятся на этом телефоне. Приложение работает без интернета и без аккаунта.</div>`;
+  w.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>go({v:"list",key:b.dataset.f}));
+  w.querySelector("[data-s]").onclick=()=>go({v:"stats"});
+  $("#addc").onclick=()=>go({v:"add"});
+}
+
+/* ───────── Список ───────── */
+let listQ="";
+function renderList(r){
+  listQ="";
+  $("#app").innerHTML=`
+    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
+    <div class="large">${r.pick?"Выберите гриб":esc(FOLDER_TITLES[r.key]||"Грибы")}</div>
+    ${r.pick?`<div class="sub">Нажмите на подходящий вид, он отметится собранным вместе с вашим фото.</div>`:""}
+    <label class="search">${SEARCH_SVG}<input id="q" type="search" placeholder="Поиск"></label>
+    <div id="res"></div>`;
+  $("#bk").onclick=back;
+  $("#q").oninput=e=>{listQ=e.target.value;listRes(r);};
+  listRes(r); if(r.pick) $("#barw").innerHTML=""; else bar();
+}
+function listRes(r){
+  const w=$("#res"); if(!w) return;
+  const l=folderList(r.key).filter(s=>matchQ(s,listQ));
+  w.innerHTML=l.length?`<div class="grp">${l.map(specRow).join("")}</div>`:`<div class="empty">${r.key==="got"?"Пока ничего не собрано.<br>Отметьте гриб или нажмите камеру.":"Ничего нет"}</div>`;
+  if(r.pick) w.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>pickSpecies(b.dataset.open));
+  else bindOpen(w);
+}
+
+/* ───────── Карточка гриба ───────── */
+function renderDetail(r){
+  const s=allSpecies().find(x=>x.id===r.id); if(!s){back();return;}
+  const n=countFor(s.id), meta=ED[s.ed]||ED.i, fl=findsFor(s.id), th=thumbFor(s.id);
+  const warn=(s.ed==="p"||s.ed==="d")?`<div class="warn d">${s.ed==="d"?"Смертельно ядовитый гриб. Даже небольшой кусочек может привести к гибели.":"Ядовитый гриб. Не употребляйте в пищу."}</div>`:(s.ed==="c"?`<div class="warn">Условно съедобный: нужна предварительная варка или вымачивание.</div>`:"");
+  $("#app").innerHTML=`
+    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
+    <div class="hero">${th?`<img src="${esc(th)}" alt="">`:mush()}</div>
+    ${credit(s.id)}
+    <h2 class="title">${esc(s.ru)}</h2><div class="latin">${esc(s.lat)}</div>
+    <div class="grp">
+      <div class="row"><span class="t"><div class="n">Съедобность</div></span><span class="r"><span class="dot" style="background:var(${meta.var})"></span>${esc(meta.one)}</span></div>
+      ${s.season?`<div class="row"><span class="t"><div class="n">Сезон</div></span><span class="r">${esc(s.season)}</span></div>`:""}
+    </div>
+    ${warn}
+    <div class="cap">Описание</div>
+    <div class="grp"><div class="txt">${esc(s.desc)}</div></div>
+    <div class="cap">Мой сбор</div>
+    <div class="grp">
+      <div class="row"><span class="t"><div class="n">${n>0?"Собран":"Ещё не собран"}</div></span><span class="r"><span class="step"><button id="m1">−</button><span>${n}</span><button id="p1">+</button></span></span></div>
+      ${fl.map(f=>`<div class="row th">${f.thumb?`<span class="thumb"><img src="${esc(f.thumb)}" alt=""></span>`:`<span class="thumb">${mush()}</span>`}<span class="t"><div class="n">×${esc(f.qty)}</div><div class="l" style="font-style:normal">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}</div></span><button class="x" data-del="${esc(f.id)}" aria-label="Удалить запись">✕</button></div>`).join("")}
+    </div>
+    ${s.custom?`<div class="grp" style="margin-top:18px"><button class="link" id="delc" style="color:var(--p)">Удалить из каталога</button></div>`:""}`;
+  $("#bk").onclick=back;
+  $("#p1").onclick=()=>adjust(s.id,1); $("#m1").onclick=()=>adjust(s.id,-1);
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>Store.del(b.dataset.del));
+  const dc=$("#delc"); if(dc) dc.onclick=async()=>{await Store.del(s.id);back();};
+  $("#barw").innerHTML="";
+}
+
+/* ───────── Свой гриб ───────── */
+function renderAdd(){
+  $("#app").innerHTML=`
+    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
+    <div class="large">Новый гриб</div>
+    <div class="field">Название</div><input class="t" id="cr" maxlength="80" placeholder="Русское название">
+    <input class="t" id="cl" maxlength="80" placeholder="Латинское название (необязательно)">
+    <div class="field">Съедобность</div>
+    <select class="t" id="ce2">${Object.entries(ED).map(([k,v])=>`<option value="${k}">${esc(v.one)}</option>`).join("")}</select>
+    <div class="field">Описание</div><textarea class="t" id="cd" rows="4" maxlength="400"></textarea>
+    <div style="margin-top:18px"><button class="btn" id="cs">Сохранить</button></div>`;
+  $("#bk").onclick=back;
+  $("#cs").onclick=async()=>{
+    const ru=$("#cr").value.trim(); if(!ru) return;
+    await Store.put("c_"+Date.now().toString(36),{ru,lat:$("#cl").value.trim(),ed:$("#ce2").value,desc:$("#cd").value.trim()});
+    back();
+  };
+  $("#barw").innerHTML="";
+}
+
+/* ───────── Определение по фото ───────── */
+const Scan={files:[],thumb:"",qty:1,busy:false,status:"",result:null,sel:0,err:"",info:"",lastAdded:null};
+const MAXP=5;
+async function pickFiles(list){
+  const arr=[...list].filter(f=>f.type.startsWith("image/"));
+  if(!arr.length) return;
+  Scan.err="";Scan.info="";Scan.result=null;Scan.lastAdded=null;
+  const room=MAXP-Scan.files.length;
+  if(arr.length>room) Scan.info=`Можно загрузить до ${MAXP} фото, лишние пропущены.`;
+  try{
+    for(const f of arr.slice(0,room)){
+      Scan.files.push(await resizeImage(f,1024,.85));
+      if(!Scan.thumb) Scan.thumb=(await resizeImage(f,200,.6)).dataUrl;
+    }
+  }catch(e){Scan.err=e.message;}
+  renderScan();
+}
+function clearPhotos(){Scan.files=[];Scan.thumb="";Scan.result=null;Scan.lastAdded=null;Scan.err="";Scan.info="";renderScan();}
+function renderScan(){
+  const r=Scan.result, n=Scan.files.length, la=Scan.lastAdded;
+  $("#app").innerHTML=`
+    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
+    <div class="large">Определить</div>
+    <div class="grp" style="margin-top:12px"><div class="row" style="align-items:flex-start;padding:14px"><span class="ico">💡</span><span class="t"><div class="n" style="white-space:normal;font-weight:600">Загрузите несколько фото</div><div class="l" style="font-style:normal;white-space:normal;font-size:14px;line-height:1.4;margin-top:2px">3–5 снимков одного гриба с разных ракурсов: шляпка сверху, низ шляпки (пластинки или трубочки), ножка целиком вместе с основанием, срез. По одному снимку многие виды определить нельзя.</div></span></div></div>
+    <div class="cap">Фото${n?` · ${n} из ${MAXP}`:""}</div>
+    <div class="grp">
+      ${n<MAXP?`<label class="row" style="cursor:pointer"><span class="ico">📷</span><span class="t"><div class="n">${n?"Добавить ещё фото":"Выбрать фото"}</div></span><span class="r">${CHEV}</span><input id="ph" type="file" accept="image/*" multiple hidden></label>`:""}
+      ${n?`<div class="photos">${Scan.files.map(f=>`<img src="${esc(f.dataUrl)}" alt="">`).join("")}</div><div style="height:14px"></div>`:""}
+      <div class="row"><span class="t"><div class="n">Количество</div></span><span class="r"><span class="step"><button id="qm">−</button><span>${Scan.qty}</span><button id="qp">+</button></span></span></div>
+      ${n?`<button class="link" id="clr" style="padding:12px 14px;position:relative;font-size:16px">Убрать все фото</button>`:""}
+    </div>
+    ${Scan.info?`<div class="note">${esc(Scan.info)}</div>`:""}
+    ${n===1?`<div class="note">Добавьте ещё фото с других ракурсов, так результат точнее.</div>`:""}
+    ${n?`<div style="margin-top:16px"><button class="btn" id="go" ${Scan.busy?"disabled":""}>${Scan.busy?'<span class="spin"></span>'+esc(Scan.status||"Определяю…"):(r?"Определить заново":"Определить")}</button></div>`:""}
+    ${Scan.err?`<div class="warn d">${esc(Scan.err)}</div>`:""}
+    ${r?renderResult(r):""}
+    ${la?`<div class="cap">В собранных</div><div class="grp"><div class="row"><span class="chk">✓</span><span class="t"><div class="n">${esc(la.name)} ×${esc(la.qty)}</div><div class="l" style="font-style:normal">Добавлено в «Собранные»</div></span></div><button class="row" id="opg" style="color:var(--p)"><span class="t"><div class="n" style="color:var(--p)">Открыть «Собранные»</div></span><span class="r">${CHEV}</span></button></div>`:""}
+    <div class="note">Определение работает прямо на телефоне, без интернета, и бывает неточным. Никогда не употребляйте грибы в пищу, не проверив их у специалиста-миколога.</div>`;
+  $("#bk").onclick=back;
+  const ph=$("#ph"); if(ph) ph.onchange=e=>{const f=e.target.files;pickFiles(f).then(()=>{try{e.target.value="";}catch(x){}});};
+  $("#qm").onclick=()=>{Scan.qty=Math.max(1,Scan.qty-1);renderScan();};
+  $("#qp").onclick=()=>{Scan.qty=Math.min(999,Scan.qty+1);renderScan();};
+  const g=$("#go"); if(g) g.onclick=identify;
+  const c=$("#clr"); if(c) c.onclick=clearPhotos;
+  const o=$("#opg"); if(o) o.onclick=()=>go({v:"list",key:"got"});
+  const pm=$("#pickm"); if(pm) pm.onclick=()=>go({v:"list",key:"all",pick:true});
+  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{Scan.sel=+b.dataset.sel;renderScan();});
+  const ad=$("#add"); if(ad) ad.onclick=confirmAdd;
+  $("#barw").innerHTML="";
+}
+function renderResult(r){
+  const manual=`<div style="margin-top:12px"><button class="btn sec" id="pickm">Выбрать гриб из каталога вручную</button></div>`;
+  const more=`Добавьте фото с других ракурсов (низ шляпки, ножка с основанием, срез) и нажмите «Определить заново».`;
+  if(r.notMushroom) return `<div class="cap">Результат</div><div class="grp"><div class="txt"><b>Гриб на фото не найден.</b><br>${esc(r.comment||"Попробуйте сделать более чёткое фото крупным планом.")}</div></div>${manual}`;
+  const c=r.candidates||[];
+  if(!c.length) return `<div class="cap">Результат</div><div class="grp"><div class="txt"><b>Не удалось определить вид.</b><br>${esc(r.comment||more)}${r.other?`<br>Возможно: ${esc(r.other)}`:""}${r.comment?`<br><br>${more}`:""}</div></div>${manual}`;
+  const low=c[0].conf<90, la=Scan.lastAdded, added=la&&la.sel===Scan.sel;
+  return `<div class="cap">Результат</div>
+    ${r.danger?`<div class="warn d" style="margin:0 0 10px">Среди вариантов есть ядовитый вид. Не употребляйте гриб в пищу без проверки специалистом, даже если первый вариант съедобный.</div>`:""}
+    <div class="grp">${c.map((x,i)=>{const th=wikiImg(x.sp.id);return `<button class="cand ${Scan.sel===i?"on":""}" data-sel="${i}">
+      <span class="thumb">${th?`<img src="${esc(th)}" alt="">`:mush()}</span>
+      <span class="t" style="flex:1;min-width:0"><div class="n" style="font-size:17px">${esc(x.sp.ru)}</div><div class="l" style="font-size:13px;color:var(--mute);font-style:italic">${esc(x.sp.lat)}</div>${x.why?`<div style="font-size:13px;color:var(--mute);margin-top:2px">${esc(x.why)}</div>`:""}</span>
+      <span class="pct">${Math.round(x.conf)}%</span></button>`;}).join("")}</div>
+    ${low?`<div class="note">Не уверен, проверьте вручную и выберите подходящий вариант. По одному фото верный вид оказывается первым примерно в 6 случаях из 10. ${esc(more)}</div>`:""}
+    ${r.comment?`<div class="note">${esc(r.comment)}</div>`:""}
+    ${added?"":`<div style="margin-top:14px"><button class="btn" id="add">Добавить в собранные: ${esc(c[Scan.sel].sp.ru)} ×${Scan.qty}</button></div>`}
+    ${manual}`;
+}
+async function confirmAdd(){
+  const c=Scan.result.candidates[Scan.sel]; if(!c) return;
+  const id=await addFind(c.sp.id,Scan.qty,Scan.thumb);
+  Scan.lastAdded={sel:Scan.sel,id,name:c.sp.ru,qty:Scan.qty}; renderScan();
+  toast(`Добавлено в собранные: ${c.sp.ru} ×${Scan.qty}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
+}
+async function pickSpecies(sid){
+  const s=allSpecies().find(x=>x.id===sid); if(!s) return;
+  const q=Scan.qty, id=await addFind(sid,q,Scan.thumb);
+  Scan.lastAdded={sel:-1,id,name:s.ru,qty:q};
+  back();
+  toast(`Добавлено в собранные: ${s.ru} ×${q}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
+}
+async function identify(){
+  Scan.busy=true;Scan.err="";Scan.result=null;Scan.lastAdded=null;Scan.status="Запускаю…";renderScan();
+  const tick=()=>new Promise(r=>setTimeout(r,30));
+  try{
+    await ML.init(m=>{Scan.status=m;renderScan();});
+    const embs=[];
+    for(let i=0;i<Scan.files.length;i++){
+      Scan.status=`Анализирую фото ${i+1} из ${Scan.files.length}…`;renderScan();await tick();
+      embs.push(await ML.embed(Scan.files[i].blob));
+    }
+    const res=ML.classify(embs), sp=allSpecies(), byId=new Map(sp.map(s=>[s.id,s]));
+    const cands=res.slice(0,3).map(r=>({sp:byId.get(ML.ids[r.idx]),conf:r.conf,why:""})).filter(c=>c.sp);
+    const bad=cands.some(c=>c.sp.ed==="p"||c.sp.ed==="d");
+    let comment="";
+    const unsure=res.maxSim!==undefined&&res.maxSim<ML.minSim;
+    if(unsure) comment="Похоже на фото не гриба или на вид, которого нет в каталоге. "+comment;
+    Scan.result={notMushroom:false,candidates:unsure&&cands[0].conf<30?[]:cands,other:"",comment,danger:bad};
+    Scan.sel=0; Scan.busy=false; renderScan();
+    const top=Scan.result.candidates[0];
+    if(top&&top.conf>=90&&!unsure&&!bad){
+      const id=await addFind(top.sp.id,Scan.qty,Scan.thumb);
+      Scan.lastAdded={sel:0,id,name:top.sp.ru,qty:Scan.qty}; renderScan();
+      toast(`Автоматически добавлено в собранные: ${top.sp.ru} ×${Scan.qty}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
+    }
+  }catch(e){
+    Scan.busy=false;
+    Scan.err="Не удалось определить: "+((e&&e.message)||"ошибка")+". Перезапустите приложение и попробуйте снова.";
+    renderScan();
+  }
+}
+
+/* ───────── Итоги ───────── */
+const ACH=[
+  ["Первая находка","Отметить первый гриб",st=>st.species>=1],
+  ["10 видов","Собрать 10 разных видов",st=>st.species>=10],
+  ["25 видов","Собрать 25 разных видов",st=>st.species>=25],
+  ["50 видов","Собрать 50 разных видов",st=>st.species>=50],
+  ["Корзина полна","Набрать 100 грибов",st=>st.total>=100],
+  ["Царь грибов","Найти белый гриб",st=>st.has("boletus-edulis")],
+  ["Рыжая радость","Найти рыжик настоящий",st=>st.has("lactarius-deliciosus")],
+  ["Лисичкин друг","Найти лисичку",st=>st.has("cantharellus-cibarius")],
+  ["Знаток ядов","Встретить мухомор красный",st=>st.has("amanita-muscaria")],
+];
+function renderStats(){
+  const {sp,got,total}=stats();
+  const st={species:got.length,total,has:id=>countFor(id)>0};
+  const finds=[...Store.finds.entries()].map(([k,v])=>({id:k,...v})).sort((a,b)=>b.ts-a.ts).slice(0,40);
+  $("#app").innerHTML=`
+    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
+    <div class="large">Итоги</div>
+    <div class="grp" style="margin-top:12px"><div class="stat"><div><b>${got.length}</b><small>видов</small></div><div><b>${total}</b><small>грибов</small></div><div><b>${sp.length?Math.round(got.length/sp.length*100):0}%</b><small>каталога</small></div></div></div>
+    <div class="cap">Достижения</div>
+    <div class="grp">${ACH.map(([n,d,f])=>{const ok=f(st);return `<div class="row ${ok?"":"lock"}"><span style="font-size:22px">${ok?"🏅":"🔒"}</span><span class="t"><div class="n">${esc(n)}</div><div class="l" style="font-style:normal">${esc(d)}</div></span></div>`;}).join("")}</div>
+    <div class="cap">Последние находки</div>
+    ${finds.length?`<div class="grp">${finds.map(f=>{const s=sp.find(x=>x.id===f.sid);return `<button class="row th" data-open="${esc(f.sid)}"><span class="thumb">${f.thumb?`<img src="${esc(f.thumb)}" alt="">`:(wikiImg(f.sid)?`<img src="${esc(wikiImg(f.sid))}" alt="">`:mush())}</span><span class="t"><div class="n">${esc(s?s.ru:"Удалённый вид")} ×${esc(f.qty)}</div><div class="l" style="font-style:normal">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}</div></span><span class="r">${CHEV}</span></button>`;}).join("")}</div>`:`<div class="empty">Пока пусто</div>`}
+    <div class="cap">Данные</div>
+    <div class="grp"><button class="link" id="exp">Копировать резервную копию</button><button class="link" id="imp" style="border-top:1px solid var(--line)">Восстановить из копии…</button></div><div id="impw"></div>`;
+  $("#bk").onclick=back; bindOpen($("#app"));
+  $("#imp").onclick=()=>{
+    $("#impw").innerHTML=`<textarea class="t" id="impt" rows="6" placeholder="Вставьте сюда скопированную резервную копию"></textarea><div style="margin-top:10px"><button class="btn" id="impgo">Восстановить</button></div>`;
+    $("#impgo").onclick=async()=>{
+      try{
+        const j=JSON.parse($("#impt").value);
+        for(const [k,v] of Object.entries(j.finds||{})) if(k.startsWith("f_")) Store.finds.set(k,v);
+        for(const [k,v] of Object.entries(j.custom||{})) if(k.startsWith("c_")) Store.custom.set(k,v);
+        Store.persist();Store.emit();toast("Данные восстановлены");renderStats();
+      }catch(e){toast("Не удалось прочитать копию");}
+    };
+  };
+  $("#exp").onclick=async()=>{
+    const data=JSON.stringify({finds:Object.fromEntries(Store.finds),custom:Object.fromEntries(Store.custom)});
+    try{await navigator.clipboard.writeText(data);toast("Скопировано");}
+    catch(e){$("#app").insertAdjacentHTML("beforeend",`<textarea class="t" rows="10" readonly>${esc(data)}</textarea>`);}
+  };
+  $("#barw").innerHTML="";
+}
+
+/* ───────── toast ───────── */
+let toastT;
+function toast(msg,act,fn){
+  let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t);}
+  t.innerHTML=`<span>${esc(msg)}</span>${act?`<button id="ta">${esc(act)}</button>`:""}`;
+  if(act){$("#ta").onclick=()=>{t.remove();fn&&fn();};}
+  clearTimeout(toastT); toastT=setTimeout(()=>t&&t.remove(),6000);
+}
+
+/* ───────── вступительная анимация ───────── */
+(function(){
+  const sp=document.getElementById("splash"); let done=false;
+  function finish(){
+    if(done) return; done=true;
+    sp.classList.add("out"); document.body.classList.remove("booting");
+    setTimeout(()=>sp.remove(),800);
+  }
+  sp.addEventListener("click",finish);
+  setTimeout(finish,matchMedia("(prefers-reduced-motion:reduce)").matches?600:2700);
+})();
+
+/* ───────── работа без интернета (service worker) ───────── */
+const Offline={state:localStorage.getItem("miceledia-offline")==="1"?"ready":"idle",pct:0};
+function offlineLine(){
+  if(Offline.state==="ready") return "✓ Готово: приложение работает без интернета";
+  if(Offline.state==="loading") return `Скачиваю данные для работы без интернета: ${Offline.pct}%. Не закрывайте приложение.`;
+  if(Offline.state==="error") return "Не удалось скачать данные. Подключитесь к интернету и перезапустите приложение.";
+  return "";
+}
+function updOffline(){const e=document.getElementById("offl");if(e){e.textContent=offlineLine();e.style.display=offlineLine()?"":"none";}}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",ev=>{
+    const m=ev.data||{};
+    if(m.type==="progress"){Offline.state="loading";Offline.pct=Math.round(m.done/m.total*100);}
+    else if(m.type==="ready"){Offline.state="ready";try{localStorage.setItem("miceledia-offline","1");}catch(e){}}
+    else if(m.type==="error"){Offline.state="error";}
+    updOffline();
+  });
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    if(Offline.state!=="ready"&&(reg.installing||reg.waiting)) Offline.state="loading";
+    updOffline();
+  }).catch(()=>{});
+}
+
+/* ───────── запуск ───────── */
+function render(){
+  const r=cur();
+  if(r.v==="start") renderStart();
+  else if(r.v==="home") renderHome();
+  else if(r.v==="list") renderList(r);
+  else if(r.v==="detail") renderDetail(r);
+  else if(r.v==="scan") renderScan();
+  else if(r.v==="stats") renderStats();
+  else if(r.v==="add") renderAdd();
+}
+let rt=0;
+Store.listeners.add(()=>{
+  cancelAnimationFrame(rt);
+  rt=requestAnimationFrame(()=>{
+    const r=cur();
+    if(document.activeElement&&document.activeElement.id==="q"){
+      if(r.v==="home") homeRes(); else if(r.v==="list") listRes(r);
+      return;
+    }
+    if(r.v==="scan"||r.v==="add") return;
+    render();
+  });
+});
+render();
+Store.init().then(()=>{if(cur().v!=="scan"&&cur().v!=="add")render();});
+fetch("images.json").then(r=>r.ok?r.json():{}).then(j=>{IMG=j||{};if(cur().v!=="scan"&&cur().v!=="add")render();}).catch(()=>{});
+</script>
+</body>
+</html>
