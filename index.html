@@ -444,7 +444,8 @@ function credit(sid){
 }
 function strip(f){const {id,...r}=f;return r;}
 function newId(){return "f_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-async function addFind(sid,qty,thumb,note){const id=newId();await Store.put(id,{sid,qty,ts:Date.now(),thumb:thumb||"",note:note||""});return id;}
+async function addFind(sid,qty,thumb,note,photos){const id=newId();const o={sid,qty,ts:Date.now(),thumb:thumb||"",note:note||""};if(photos&&photos.length)o.photos=photos;await Store.put(id,o);return id;}
+const Det={sid:"",files:[],thumb:"",qty:1,err:""};
 async function adjust(sid,delta){
   if(delta>0){
     const m=findsFor(sid).find(f=>f.manual&&new Date(f.ts).toDateString()===new Date().toDateString());
@@ -582,6 +583,7 @@ function listRes(r){
 /* ───────── Карточка гриба ───────── */
 function renderDetail(r){
   const s=allSpecies().find(x=>x.id===r.id); if(!s){back();return;}
+  if(Det.sid!==s.id){Det.sid=s.id;Det.files=[];Det.thumb="";Det.qty=1;Det.err="";}
   const n=countFor(s.id), meta=ED[s.ed]||ED.i, fl=findsFor(s.id), th=thumbFor(s.id);
   const warn=(s.ed==="p"||s.ed==="d")?`<div class="warn d">${s.ed==="d"?"Смертельно ядовитый гриб. Даже небольшой кусочек может привести к гибели.":"Ядовитый гриб. Не употребляйте в пищу."}</div>`:(s.ed==="c"?`<div class="warn">Условно съедобный: нужна предварительная варка или вымачивание.</div>`:"");
   $("#app").innerHTML=`
@@ -596,14 +598,34 @@ function renderDetail(r){
     ${warn}
     <div class="cap">Описание</div>
     <div class="grp"><div class="txt">${esc(s.desc)}</div></div>
+    <div class="cap">Добавить мою находку</div>
+    <div class="grp">
+      ${Det.files.length<MAXP?`<label class="row" style="cursor:pointer"><span class="ico">📷</span><span class="t"><div class="n">${Det.files.length?"Добавить ещё фото":"Загрузить свои фото"}</div><div class="l" style="font-style:normal">Можно несколько, с разных ракурсов</div></span><span class="r">${CHEV}</span><input id="dph" type="file" accept="image/*" multiple hidden></label>`:""}
+      ${Det.files.length?`<div class="photos">${Det.files.map(f=>`<img src="${esc(f.dataUrl)}" alt="">`).join("")}</div><div style="height:10px"></div>`:""}
+      ${Det.err?`<div class="txt" style="color:var(--p)">${esc(Det.err)}</div>`:""}
+      <div class="row"><span class="t"><div class="n">Количество</div></span><span class="r"><span class="step"><button id="dqm">−</button><span>${Det.qty}</span><button id="dqp">+</button></span></span></div>
+    </div>
+    <div style="margin:12px 0 4px"><button class="btn" id="dadd">Добавить в собранные ×${Det.qty}</button>${Det.files.length?`<button class="link" id="dclr" style="display:block;width:100%;margin-top:8px">Убрать фото</button>`:""}</div>
     <div class="cap">Мой сбор</div>
     <div class="grp">
       <div class="row"><span class="t"><div class="n">${n>0?"Собран":"Ещё не собран"}</div></span><span class="r"><span class="step"><button id="m1">−</button><span>${n}</span><button id="p1">+</button></span></span></div>
-      ${fl.map(f=>`<div class="row th">${f.thumb?`<span class="thumb"><img src="${esc(f.thumb)}" alt=""></span>`:`<span class="thumb">${mush()}</span>`}<span class="t"><div class="n">×${esc(f.qty)}</div><div class="l" style="font-style:normal">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}</div></span><button class="x" data-del="${esc(f.id)}" aria-label="Удалить запись">✕</button></div>`).join("")}
+      ${fl.map(f=>`<div class="row th">${f.thumb?`<span class="thumb"><img src="${esc(f.thumb)}" alt=""></span>`:`<span class="thumb">${mush()}</span>`}<span class="t"><div class="n">×${esc(f.qty)}</div><div class="l" style="font-style:normal">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}</div></span><button class="x" data-del="${esc(f.id)}" aria-label="Удалить запись">✕</button></div>${f.photos&&f.photos.length?`<div class="photos" style="padding-bottom:12px">${f.photos.map(p=>`<img src="${esc(p)}" alt="">`).join("")}</div>`:""}`).join("")}
     </div>
     ${s.custom?`<div class="grp" style="margin-top:18px"><button class="link" id="delc" style="color:var(--p)">Удалить из каталога</button></div>`:""}`;
   $("#bk").onclick=back;
   $("#p1").onclick=()=>adjust(s.id,1); $("#m1").onclick=()=>adjust(s.id,-1);
+  const dph=$("#dph"); if(dph) dph.onchange=async e=>{
+    const arr=[...e.target.files].filter(f=>f.type.startsWith("image/")); Det.err="";
+    try{for(const f of arr.slice(0,MAXP-Det.files.length)){const big=await resizeImage(f,640,.7);Det.files.push(big);if(!Det.thumb)Det.thumb=(await resizeImage(f,200,.6)).dataUrl;}}catch(er){Det.err=er.message;}
+    renderDetail(r);};
+  $("#dqm").onclick=()=>{Det.qty=Math.max(1,Det.qty-1);renderDetail(r);};
+  $("#dqp").onclick=()=>{Det.qty=Math.min(999,Det.qty+1);renderDetail(r);};
+  const dc2=$("#dclr"); if(dc2) dc2.onclick=()=>{Det.files=[];Det.thumb="";renderDetail(r);};
+  $("#dadd").onclick=async()=>{
+    const q=Det.qty, id=await addFind(s.id,q,Det.thumb,"",Det.files.map(f=>f.dataUrl));
+    Det.files=[];Det.thumb="";Det.qty=1;Det.err="";
+    toast(`Добавлено в собранные: ${s.ru} ×${q}`,"Отменить",async()=>{await Store.del(id);});
+  };
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>Store.del(b.dataset.del));
   const dc=$("#delc"); if(dc) dc.onclick=async()=>{await Store.del(s.id);back();};
   $("#barw").innerHTML="";

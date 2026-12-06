@@ -1,5 +1,5 @@
 /* Miceledia: кеширует всё приложение при первом запуске, дальше работает без сети */
-const VERSION="miceledia-v3";
+const VERSION="miceledia-v4";
 async function notify(msg){const cs=await self.clients.matchAll({includeUncontrolled:true});cs.forEach(c=>c.postMessage(msg));}
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
