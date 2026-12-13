@@ -1,5 +1,5 @@
 /* Miceledia: кеширует всё приложение при первом запуске, дальше работает без сети */
-const VERSION="miceledia-v6";
+const VERSION="miceledia-v7";
 const TILES="miceledia-tiles-v1";
 async function notify(msg){const cs=await self.clients.matchAll({includeUncontrolled:true});cs.forEach(c=>c.postMessage(msg));}
 self.addEventListener("install",e=>{
