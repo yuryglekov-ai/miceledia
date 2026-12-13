@@ -6,130 +6,153 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miceledia">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#00302b">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4F1EA">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>Miceledia</title>
+<title>Miceledia — Полевой атлас грибов</title>
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <style>
-/* Оформление: «Ночной бор», сочетание № 219 из «Словаря сочетаний цветов» Сандзо Вада: Jasper Red · Chromium Green · Dusky Green */
-:root{ 
-  --bg:#00302b;--card:#004f46;--ink:#f6f0dd;--mute:#9fc0b3;--line:#0a665b;--tint:#004038;
-  --accent:#eb5324;--on-accent:#fff;--ok:#a9d3a8;--ok-bg:#0e6a5d;
-  --e:#9bd69a;--c:#f0b24a;--i:#9fc0b3;--p:#ff8157;--d:#ff6682;--bar:rgba(0,48,43,.88)}
+/* Оформление: «Полевой атлас / Гербарий» */
+:root{
+  --bg:#F4F1EA;--card:#FCFBF7;--tint:#EAE5D9;--ink:#18221B;--mute:#5D6A60;--line:#DDD6C7;
+  --accent:#2D6A4F;--accent-dark:#1B4332;--on-accent:#FCFBF7;--ok:#2D6A4F;--ok-bg:#E3EFE8;
+  --e:#2D6A4F;--c:#C77D22;--i:#78827A;--p:#C84B31;--d:#9B1B30;--bar:rgba(244,241,234,.92);
+  --serif:"New York","Georgia","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);overscroll-behavior-y:none;color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);overscroll-behavior-y:none;color:var(--ink);font:16px/1.4 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
-#app{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+#app{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
 .nav{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin:0 -4px}
-.back{color:var(--accent);font-size:17px;padding:8px 4px;display:flex;align-items:center;gap:2px}
-.back,.link{color:var(--p)}
-.back svg{width:12px;height:20px}
-.large{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0 2px}
-.sub{color:var(--mute);font-size:15px}
-.bigs{display:flex;flex-direction:column;gap:14px;margin-top:8px}
-.big{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:150px;padding:18px;border-radius:20px;background:var(--card);color:var(--ink)}
-.big.pri{background:var(--accent);color:var(--on-accent)}
-.big .bi{width:44px;height:44px;margin-bottom:auto}
-.big .bi svg{width:100%;height:100%}
-.big .bt{font-size:24px;font-weight:800;letter-spacing:-.3px}
-.big .bs{font-size:14px;opacity:.8;line-height:1.35}
-.mini{height:4px;border-radius:2px;background:var(--line);margin:10px 0 14px;overflow:hidden}
-.mini i{display:block;height:100%;background:var(--ok);border-radius:2px}
-.search{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:11px;padding:0 10px;height:38px;margin:10px 0 18px}
+.back,.link{color:var(--accent);font-weight:600}
+.back{font-size:16px;padding:8px 4px;display:inline-flex;align-items:center;gap:4px}
+.back svg{width:11px;height:18px}
+.header-brand{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:8px}
+.large{font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:-.4px;line-height:1.12;margin:2px 0 4px;color:var(--ink)}
+.sub{color:var(--mute);font-size:14px}
+.badge-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:12px;font-weight:600;border:1px solid var(--line)}
+.atlas-progress{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 14px}
+.atlas-progress .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:14px}
+.atlas-progress b{font-weight:700;color:var(--ink)}
+.mini{height:6px;border-radius:999px;background:var(--tint);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s ease}
+.scanner-card{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:16px;background:var(--card);border:1.5px solid var(--accent);box-shadow:0 2px 10px rgba(24,34,27,.04);margin-bottom:14px;transition:transform .12s ease}
+.scanner-card:active{transform:scale(.99)}
+.scanner-ico{width:50px;height:50px;border-radius:12px;background:var(--ok-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.scanner-ico svg{width:28px;height:28px}
+.scanner-card .bt{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink);display:block}
+.scanner-card .bs{font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px;display:block}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:40px;margin:10px 0 12px}
+.search:focus-within{border-color:var(--accent)}
 .search svg{width:16px;height:16px;color:var(--mute);flex:none}
-.search input{flex:1;border:0;background:none;outline:0;height:100%;min-width:0}
+.search input{flex:1;border:0;background:none;outline:0;height:100%;min-width:0;font-size:15px}
 .search input::placeholder{color:var(--mute)}
-.cap{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin:18px 16px 6px}
-.grp{background:var(--card);border-radius:13px;overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 12px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;flex:none}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip .dot{width:8px;height:8px}
+.cap{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:18px 4px 8px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--line)}
 .row.th{padding-left:12px}
 .row .t{flex:1;min-width:0}
-.row .n{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .l{font-size:13px;color:var(--mute);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .r{color:var(--mute);font-size:16px;display:flex;align-items:center;gap:6px;flex:none}
-.row .r.got{color:var(--ok);font-weight:600}
-.chev{width:8px;height:14px;opacity:.5}
+.row .n{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.row .l{font-family:var(--serif);font-size:13px;color:var(--mute);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta-line{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:var(--mute)}
+.row .r{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:6px;flex:none}
+.row .r.got{color:var(--ok);font-weight:700}
+.chev{width:8px;height:14px;opacity:.45}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
-.ico{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
-.thumb{width:46px;height:46px;border-radius:9px;background:var(--tint);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
+.ico{width:32px;height:32px;border-radius:9px;background:var(--ok-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;font-weight:700}
+.thumb{width:54px;height:54px;border-radius:10px;background:var(--tint);border:1px solid var(--line);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb svg{width:70%;height:70%}
-.chk{width:22px;height:22px;border-radius:50%;background:#a9d3a8;color:#00302b;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
-
-.swatch{display:flex}.swatch i{width:14px;height:14px;border-radius:50%;margin-left:-4px;border:1.5px solid var(--card)}
-.swatch i:first-child{margin-left:0}
-.link{color:var(--accent);font-size:17px;padding:14px 16px;display:block;width:100%}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}
-.bar .cnt{font-size:12px;color:var(--mute)}
-.fab{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.fab svg{width:22px;height:22px}
-.hero{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--tint);display:flex;align-items:center;justify-content:center;margin:6px 0 14px}
+.thumb svg{width:65%;height:65%}
+.chk{width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.tag-mini{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;background:var(--tint);font-size:11px;font-weight:600;color:var(--ink)}
+.link{font-size:15px;padding:13px 14px;display:block;width:100%}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border-radius:10px;color:var(--mute);font-size:11px;font-weight:600;text-align:center}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--accent);background:var(--ok-bg)}
+.hero{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:6px 0 12px}
 .hero img{width:100%;height:100%;object-fit:cover}
-.hero svg{width:45%;height:45%}
-h2.title{font-size:28px;font-weight:800;letter-spacing:-.4px;margin:0}
-.latin{font-style:italic;color:var(--mute);margin:2px 0 10px}
-.txt{padding:14px;font-size:16px;line-height:1.45}
-.warn{background:var(--card);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}
-.warn.d{border-color:var(--d)}
-.credit{font-size:12px;color:var(--mute);margin:8px 16px}
+.hero svg{width:40%;height:40%}
+h2.title{font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:-.3px;margin:0;line-height:1.15}
+.latin{font-family:var(--serif);font-style:italic;color:var(--mute);font-size:16px;margin:3px 0 12px}
+.txt{padding:14px;font-size:15px;line-height:1.5;color:var(--ink)}
+.warn{background:#FDF6EC;border:1px solid #EBD3AE;border-left:4px solid var(--c);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;color:#5C3A0E}
+.warn.d{background:#FDF1EF;border-color:#EBC3BC;border-left-color:var(--d);color:#6B1422}
+.credit{font-size:12px;color:var(--mute);margin:4px 4px 10px}
 .credit a{color:inherit}
-.step{display:inline-flex;align-items:center;gap:2px;background:var(--tint);border-radius:10px}
-.step button{width:40px;height:36px;font-size:22px;text-align:center;color:var(--p)}
-
-.step span{min-width:34px;text-align:center;font-weight:700}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:var(--on-accent);border-radius:13px;padding:14px;font-weight:700;text-align:center}
-.btn.sec{background:var(--card);color:var(--ink)}
-
+.step{display:inline-flex;align-items:center;gap:2px;background:var(--tint);border:1px solid var(--line);border-radius:10px}
+.step button{width:36px;height:34px;font-size:20px;text-align:center;color:var(--accent);font-weight:700}
+.step span{min-width:30px;text-align:center;font-weight:700;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:var(--on-accent);border-radius:12px;padding:13px 16px;font-weight:600;font-size:15px;text-align:center}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:9px 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.5}
-.photos{display:flex;gap:8px;padding:12px 14px 0}
-.photos img{width:86px;height:86px;object-fit:cover;border-radius:10px}
-.pad{padding:14px}
-.note{font-size:13px;color:var(--mute);margin:8px 16px}
+.photos{display:flex;gap:8px;padding:12px 14px 0;overflow-x:auto}
+.photos img{width:82px;height:82px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}
+.note{font-size:13px;color:var(--mute);margin:8px 4px;line-height:1.4}
 .cand{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;position:relative}
-.cand+.cand::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.cand+.cand::before{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--line)}
 .cand.on{background:var(--ok-bg)}
-.pct{font-weight:800;font-size:19px}
+.pct{font-weight:800;font-size:18px;color:var(--accent)}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:16px 8px}
-.stat b{display:block;font-size:30px;letter-spacing:-.5px}
-.stat small{color:var(--mute);font-size:13px}
-.lock{opacity:.4}
-.empty{color:var(--mute);text-align:center;padding:36px 12px}
-input.t,select.t,textarea.t{width:100%;padding:12px 14px;border:0;background:var(--card);border-radius:12px;outline:0;margin-top:8px}
-.field{font-size:13px;color:var(--mute);margin:14px 16px 0;text-transform:uppercase;letter-spacing:.4px}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:var(--bg);border-radius:13px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:528px;margin:0 auto;font-size:15px}
-.toast button{color:var(--bg);font-weight:700;text-decoration:underline}
-.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+.stat b{display:block;font-family:var(--serif);font-size:28px;color:var(--ink)}
+.stat small{color:var(--mute);font-size:12px}
+.lock{opacity:.45}
+.empty{color:var(--mute);text-align:center;padding:36px 12px;font-size:15px}
+input.t,select.t,textarea.t{width:100%;padding:11px 13px;border:1px solid var(--line);background:var(--card);border-radius:12px;outline:0;margin-top:8px;font-size:15px}
+input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--accent)}
+.field{font-size:12px;font-weight:700;color:var(--mute);margin:14px 4px 0;text-transform:uppercase;letter-spacing:.5px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:1300;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:568px;margin:0 auto;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.toast button{color:#A9D3A8;font-weight:700;text-decoration:underline;flex:none}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.x{color:var(--mute);font-size:18px;padding:6px 8px}
-/* вступительная анимация */
-#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .7s ease,visibility .7s;cursor:pointer}
+.x{color:var(--mute);font-size:16px;padding:6px 8px}
+.map-box{position:relative;height:360px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--tint);margin:10px 0}
+#map{width:100%;height:100%;z-index:1}
+.map-overlay{position:absolute;top:10px;left:10px;right:10px;z-index:1000;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.map-pill{pointer-events:auto;background:rgba(252,251,247,.94);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08);display:inline-flex;align-items:center;gap:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0}
+.seg button{padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;text-align:center;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2.5px solid #FCFBF7;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.leaflet-control-attribution{font-size:10px}
+#splash{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s;cursor:pointer}
 #splash.out{opacity:0;visibility:hidden}
-#splash .w{display:flex;font-size:clamp(38px,12vw,64px);font-weight:300;letter-spacing:.06em;color:var(--ink)}
-#splash .w span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(10px) scale(.92);animation:emerge 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.09s)}
-#splash .w span:first-child{font-weight:700;color:var(--p)}
-#splash .ln{position:absolute;left:50%;top:calc(50% + clamp(34px,9vw,50px));width:0;height:2px;border-radius:1px;background:var(--p);transform:translateX(-50%);opacity:.8;animation:grow 1.2s ease forwards;animation-delay:1.2s}
-@keyframes emerge{to{opacity:1;filter:blur(0);transform:none}}
-@keyframes grow{to{width:56px}}
-#app,#barw{transition:opacity .8s ease}
+#splash .w{display:flex;font-family:var(--serif);font-size:clamp(36px,11vw,58px);font-weight:700;letter-spacing:.02em;color:var(--ink)}
+#splash .w span{display:inline-block;opacity:0;transform:translateY(8px);animation:emerge .8s ease forwards;animation-delay:calc(.2s + var(--i)*.06s)}
+#splash .w span:first-child{color:var(--accent)}
+#splash .sub-sp{margin-top:8px;font-size:14px;color:var(--mute);opacity:0;animation:emerge .8s ease forwards .8s}
+@keyframes emerge{to{opacity:1;transform:none}}
+#app,#barw{transition:opacity .6s ease}
 body.booting #app,body.booting #barw{opacity:0}
-@media (prefers-reduced-motion:reduce){#splash .w span{animation-duration:.01s;animation-delay:0s}#splash .ln{animation:none;width:56px}}
+@media (prefers-reduced-motion:reduce){#splash .w span,#splash .sub-sp{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
 <body class="booting">
-<div id="splash" aria-hidden="true"><div class="w"><span style="--i:0">M</span><span style="--i:1">i</span><span style="--i:2">c</span><span style="--i:3">e</span><span style="--i:4">l</span><span style="--i:5">e</span><span style="--i:6">d</span><span style="--i:7">i</span><span style="--i:8">a</span></div><div class="ln"></div></div>
+<div id="splash" aria-hidden="true">
+  <div class="w"><span style="--i:0">M</span><span style="--i:1">i</span><span style="--i:2">c</span><span style="--i:3">e</span><span style="--i:4">l</span><span style="--i:5">e</span><span style="--i:6">d</span><span style="--i:7">i</span><span style="--i:8">a</span></div>
+  <div class="sub-sp">Полевой атлас и дневник грибника</div>
+</div>
 <div id="app"></div>
 <div id="barw"></div>
+
+<script src="lib/leaflet/leaflet.js"></script>
 <script src="ort/ort.wasm.min.js"></script>
 <script src="ml.js"></script>
 <script>
 "use strict";
-/* ───────── КАТАЛОГ: ru | lat | съедобность | сезон | описание ───────── */
 const RAW = `
 Белый гриб (боровик)|Boletus edulis|e|июн–окт|Шляпка коричневая, ножка булавовидная с белой сеточкой, мякоть белая и на срезе не меняет цвет. Двойник: жёлчный гриб (горький, розовеет трубчатый слой).
 Белый гриб сосновый|Boletus pinophilus|e|июн–окт|Шляпка красновато-коричневая, растёт в сосновых лесах на песках и во мхах.
@@ -353,12 +376,24 @@ const RAW = `
 `;
 
 const ED = {
-  e:{n:"Съедобные",one:"Съедобный",var:"--e"},
-  c:{n:"Условно съедобные",one:"Условно съедобный",var:"--c"},
-  i:{n:"Несъедобные",one:"Несъедобный",var:"--i"},
-  p:{n:"Ядовитые",one:"Ядовитый",var:"--p"},
-  d:{n:"Смертельно ядовитые",one:"Смертельно ядовитый",var:"--d"}
+  e:{n:"Съедобные",one:"Съедобный",var:"--e",hex:"#2D6A4F"},
+  c:{n:"Условно съедобные",one:"Условно съедобный",var:"--c",hex:"#C77D22"},
+  i:{n:"Несъедобные",one:"Несъедобный",var:"--i",hex:"#78827A"},
+  p:{n:"Ядовитые",one:"Ядовитый",var:"--p",hex:"#C84B31"},
+  d:{n:"Смертельно ядовитые",one:"Смертельно ядовитый",var:"--d",hex:"#9B1B30"}
 };
+const MONTHS=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+const MONTH_NAMES=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+function inSeason(seasonStr,mIdx){
+  if(!seasonStr) return false;
+  const s=seasonStr.toLowerCase();
+  if(s.includes("круглый")) return true;
+  const parts=s.split(/[–-]/).map(x=>x.trim().slice(0,3));
+  if(parts.length<2) return false;
+  const a=MONTHS.indexOf(parts[0]), b=MONTHS.indexOf(parts[1]);
+  if(a<0||b<0) return false;
+  return a<=b?(mIdx>=a&&mIdx<=b):(mIdx>=a||mIdx<=b);
+}
 function cleanName(s){return s.replace(/^.*?\.\.\.\s*/,"").trim();}
 const CATALOG=[];
 (function(){
@@ -369,18 +404,17 @@ const CATALOG=[];
     let id=p[1].trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     if(seen.has(id)) id+="-"+CATALOG.length;
     seen.add(id);
-    CATALOG.push({id, ru:cleanName(p[0]), lat:p[1].trim(), ed:p[2].trim(), season:p[3].trim(), desc:p.slice(4).join("|").trim()});
+    CATALOG.push({id,ru:cleanName(p[0]),lat:p[1].trim(),ed:p[2].trim(),season:p[3].trim(),desc:p.slice(4).join("|").trim()});
   });
 })();
 
-/* ───────── утилиты ───────── */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtDate=ts=>new Date(ts).toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"});
 const CHEV='<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>';
 const BACK='<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>';
 function mush(){
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 54C12 28 30 12 50 12s38 16 38 42z" fill="var(--accent)" opacity=".75"/><circle cx="34" cy="34" r="5" fill="#fff" opacity=".6"/><circle cx="60" cy="28" r="4" fill="#fff" opacity=".6"/><circle cx="68" cy="44" r="5" fill="#fff" opacity=".6"/><path d="M38 54h24l-3 32c0 4-4 6-9 6s-9-2-9-6z" fill="var(--line)"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 54C14 28 31 12 50 12s36 16 36 42z" fill="var(--accent)" opacity=".78"/><circle cx="35" cy="34" r="5" fill="#FCFBF7" opacity=".75"/><circle cx="60" cy="28" r="4" fill="#FCFBF7" opacity=".75"/><circle cx="67" cy="44" r="5" fill="#FCFBF7" opacity=".75"/><path d="M39 54h22l-3 31c0 4-3.5 6-8 6s-8-2-8-6z" fill="var(--line)"/></svg>`;
 }
 function resizeImage(file,maxSide,quality){
   return new Promise((res,rej)=>{
@@ -391,16 +425,43 @@ function resizeImage(file,maxSide,quality){
       c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
       URL.revokeObjectURL(url);
-      c.toBlob(b=>b?res({blob:b,dataUrl:c.toDataURL("image/jpeg",quality)}):rej(new Error("resize")),"image/jpeg",quality);
+      c.toBlob(b=>{
+        const dataUrl=c.toDataURL("image/jpeg",quality);
+        c.width=0; c.height=0;
+        b?res({blob:b,dataUrl}):rej(new Error("resize"));
+      },"image/jpeg",quality);
     };
     img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("Не удалось прочитать фото"));};
     img.src=url;
   });
 }
 
-/* ───────── хранилище: db (если есть) иначе localStorage ───────── */
+/* геолокация и расстояния */
+function getPosition(timeout=4500){
+  return new Promise(res=>{
+    if(!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      p=>res({lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0)}),
+      ()=>res(null),
+      {enableHighAccuracy:true,timeout,maximumAge:60000}
+    );
+  });
+}
+function haversineKm(lat1,lon1,lat2,lon2){
+  const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function bearingDeg(lat1,lon1,lat2,lon2){
+  const y=Math.sin((lon2-lon1)*Math.PI/180)*Math.cos(lat2*Math.PI/180);
+  const x=Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180)-Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function compassDir(deg){return ["С","СВ","В","ЮВ","Ю","ЮЗ","З","СЗ"][Math.round(deg/45)%8];}
+
+/* хранилище: IndexedDB / localStorage */
 const Store={
-  finds:new Map(), custom:new Map(), mode:"local", db:null, listeners:new Set(),
+  finds:new Map(),custom:new Map(),db:null,listeners:new Set(),
   idb(){return new Promise((res,rej)=>{const r=indexedDB.open("miceledia",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
   async init(){
     try{
@@ -423,10 +484,15 @@ const Store={
   },
   emit(){this.listeners.forEach(f=>f());},
   async put(id,data){(id.startsWith("f_")?this.finds:this.custom).set(id,data);this.persist();this.emit();},
-  async del(id){(id.startsWith("f_")?this.finds:this.custom).delete(id);this.persist();this.emit();}
+  async del(id){
+    if(id.startsWith("c_")){
+      this.custom.delete(id);
+      for(const [fk,fv] of [...this.finds.entries()]) if(fv.sid===id) this.finds.delete(fk);
+    }else this.finds.delete(id);
+    this.persist();this.emit();
+  }
 };
 
-/* ───────── модель ───────── */
 let IMG={};
 function allSpecies(){
   const extra=[...Store.custom.entries()].map(([k,v])=>({id:k,ru:v.ru,lat:v.lat||"",ed:v.ed||"i",season:v.season||"",desc:v.desc||"Добавлено мной.",custom:true}));
@@ -444,204 +510,239 @@ function credit(sid){
 }
 function strip(f){const {id,...r}=f;return r;}
 function newId(){return "f_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-async function addFind(sid,qty,thumb,note,photos){const id=newId();const o={sid,qty,ts:Date.now(),thumb:thumb||"",note:note||""};if(photos&&photos.length)o.photos=photos;await Store.put(id,o);return id;}
+
+const MapPrefs={
+  saveGps:localStorage.getItem("miceledia-gps")!=="0",
+  mode:localStorage.getItem("miceledia-map-mode")||"online",
+  customFile:null,
+  cachedTiles:+(localStorage.getItem("miceledia-cached-tiles")||0)
+};
+
+async function addFind(sid,qty,thumb,note,photos,manualPos){
+  const id=newId();
+  let pos=manualPos||null;
+  if(!pos&&MapPrefs.saveGps) pos=await getPosition(3500);
+  const o={sid,qty,ts:Date.now(),thumb:thumb||"",note:note||""};
+  if(photos&&photos.length) o.photos=photos;
+  if(pos&&typeof pos.lat==="number"&&typeof pos.lon==="number") o.geo=pos;
+  await Store.put(id,o);
+  return id;
+}
 const Det={sid:"",files:[],thumb:"",qty:1,err:""};
 async function adjust(sid,delta){
   if(delta>0){
     const m=findsFor(sid).find(f=>f.manual&&new Date(f.ts).toDateString()===new Date().toDateString());
     if(m) await Store.put(m.id,{...strip(m),qty:(m.qty||0)+delta});
-    else await Store.put(newId(),{sid,qty:delta,ts:Date.now(),manual:true,thumb:"",note:""});
+    else{const id=newId();await Store.put(id,{sid,qty:delta,ts:Date.now(),manual:true,thumb:"",note:""});}
   }else{
     const f=findsFor(sid)[0]; if(!f) return;
     if((f.qty||0)>1) await Store.put(f.id,{...strip(f),qty:f.qty-1}); else await Store.del(f.id);
   }
 }
 
-/* ───────── навигация ───────── */
-const nav=[{v:"start"}];
+/* навигация */
+const nav=[{v:"home"}];
 const cur=()=>nav[nav.length-1];
-function go(r){nav.push(r);window.scrollTo(0,0);render();}
-function back(){if(nav.length>1)nav.pop();window.scrollTo(0,0);render();}
-let UIq="";
+function go(r){
+  if(["home","scan","map","stats"].includes(r.v)){nav.length=0;nav.push(r);}else nav.push(r);
+  window.scrollTo(0,0);render();
+}
+function back(){if(nav.length>1)nav.pop();else nav[0]={v:"home"};window.scrollTo(0,0);render();}
 
+let UIq="",UIfilter="all";
 function stats(){
   const sp=allSpecies(); const got=sp.filter(s=>countFor(s.id)>0);
-  let total=0; Store.finds.forEach(v=>total+=v.qty||0);
-  return {sp,got,total};
+  let total=0,geoCount=0;
+  Store.finds.forEach(v=>{total+=v.qty||0;if(v.geo&&typeof v.geo.lat==="number")geoCount++;});
+  return {sp,got,total,geoCount};
 }
 const FOLDER_TITLES={got:"Собранные",new:"Не собранные",all:"Все грибы",e:"Съедобные",c:"Условно съедобные",i:"Несъедобные",p:"Ядовитые",d:"Смертельно ядовитые"};
 function folderList(key){
   return allSpecies().filter(s=>{
     const n=countFor(s.id);
-    if(key==="got") return n>0;
-    if(key==="new") return n===0;
-    if(key==="all") return true;
+    if(key==="got") return n>0; if(key==="new") return n===0; if(key==="all") return true;
     return s.ed===key;
   });
 }
 function matchQ(s,q){q=q.trim().toLowerCase();return !q||s.ru.toLowerCase().includes(q)||s.lat.toLowerCase().includes(q);}
 
-/* ───────── части интерфейса ───────── */
 function specRow(s){
-  const n=countFor(s.id), th=thumbFor(s.id);
+  const n=countFor(s.id),th=thumbFor(s.id),ed=ED[s.ed]||ED.i;
   return `<button class="row th" data-open="${esc(s.id)}">
     <span class="thumb">${th?`<img src="${esc(th)}" alt="" loading="lazy">`:mush()}</span>
-    <span class="t"><div class="n">${esc(s.ru)}</div><div class="l">${esc(s.lat)}</div></span>
-    <span class="r ${n>0?"got":""}">${n>0?`×${n} <span class="chk">✓</span>`:`<span class="dot" style="background:var(${(ED[s.ed]||ED.i).var})"></span>`}</span></button>`;
+    <span class="t"><div class="n">${esc(s.ru)}</div><div class="l">${esc(s.lat)}</div>
+      <div class="meta-line"><span class="tag-mini"><span class="dot" style="background:${ed.hex};width:7px;height:7px"></span>${esc(ed.one)}</span>${s.season?`<span>· ${esc(s.season)}</span>`:""}</div></span>
+    <span class="r ${n>0?"got":""}">${n>0?`×${n} <span class="chk">✓</span>`:CHEV}</span>
+  </button>`;
 }
-function bar(){
-  $("#barw").innerHTML=`<div class="bar"><div class="in"><span class="cnt">${allSpecies().length} грибов</span><button class="fab" id="scanb" aria-label="Определить по фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div></div>`;
-  $("#scanb").onclick=()=>go({v:"scan"});
+function renderTabBar(active){
+  const tabs=[
+    {id:"home",label:"Атлас",svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'},
+    {id:"scan",label:"Определить",svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>'},
+    {id:"map",label:"Карта",svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>'},
+    {id:"stats",label:"Дневник",svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>'}
+  ];
+  $("#barw").innerHTML=`<nav class="tabbar" aria-label="Разделы"><div class="in">${tabs.map(t=>`<button class="tab ${active===t.id?"on":""}" data-tab="${t.id}">${t.svg}<span>${t.label}</span></button>`).join("")}</div></nav>`;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go({v:b.dataset.tab}));
 }
-const SEARCH_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const SEARCH_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 function bindOpen(root){root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>go({v:"detail",id:b.dataset.open}));}
 
-/* ───────── Стартовый экран ───────── */
-function renderStart(){
+/* Главная */
+function renderHome(){
   const {sp,got}=stats();
+  const curMonth=new Date().getMonth();
+  const pct=sp.length?Math.round(got.length/sp.length*100):0;
   $("#app").innerHTML=`
-    <div class="nav"><span></span></div>
-    <div class="large" style="margin-top:28px">Miceledia</div>
-    <div class="sub">Собрано ${got.length} из ${sp.length} видов</div>
-    <div class="mini"><i style="width:${sp.length?got.length/sp.length*100:0}%"></i></div>
-    <div class="bigs">
-      <button class="big pri" id="b-scan"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></span><span class="bt">Определить гриб</span><span class="bs">Сфотографируйте находку: вид определится сам и отметится собранным</span></button>
-      <button class="big" id="b-cat"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="bt">Искать в каталоге</span><span class="bs">${sp.length} грибов с фото и описанием</span></button>
+    <div class="header-brand"><div><div class="large">Miceledia</div><div class="sub">Полевой атлас и определитель грибов</div></div><span class="badge-pill" id="offl-badge">Атлас</span></div>
+    <div class="atlas-progress"><div class="top"><span>Собрано <b>${got.length}</b> из ${sp.length} видов</span><span>${pct}%</span></div><div class="mini"><i style="width:${pct}%"></i></div></div>
+    <button class="scanner-card" id="b-scan">
+      <span class="scanner-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+      <span><span class="bt">Определить по фото</span><span class="bs">Нейросеть на телефоне распознаёт вид и отмечает место на карте</span></span>
+    </button>
+    <label class="search" aria-label="Поиск по каталогу">${SEARCH_SVG}<input id="q" type="search" placeholder="Поиск по названию или латыни…" value="${esc(UIq)}"></label>
+    <div class="chips" role="tablist">
+      <button class="chip ${UIfilter==="all"?"on":""}" data-flt="all">Все (${sp.length})</button>
+      <button class="chip ${UIfilter==="got"?"on":""}" data-flt="got">✓ Собранные (${got.length})</button>
+      <button class="chip ${UIfilter==="season"?"on":""}" data-flt="season">Сезон: ${MONTH_NAMES[curMonth]}</button>
+      <button class="chip ${UIfilter==="e"?"on":""}" data-flt="e"><span class="dot" style="background:var(--e)"></span>Съедобные</button>
+      <button class="chip ${UIfilter==="c"?"on":""}" data-flt="c"><span class="dot" style="background:var(--c)"></span>Условно съед.</button>
+      <button class="chip ${UIfilter==="p"?"on":""}" data-flt="p"><span class="dot" style="background:var(--p)"></span>Ядовитые</button>
     </div>
-    <div class="grp" style="margin-top:22px"><button class="row" id="b-got"><span class="ico">✓</span><span class="t"><div class="n">Собранные</div></span><span class="r">${got.length}${CHEV}</span></button></div>
+    <div id="res"></div>
     <div class="note" id="offl" style="margin-top:14px"></div>`;
   updOffline();
   $("#b-scan").onclick=()=>go({v:"scan"});
-  $("#b-cat").onclick=()=>{go({v:"home"});const q=$("#q");if(q)q.focus();};
-  $("#b-got").onclick=()=>go({v:"list",key:"got"});
-  $("#barw").innerHTML="";
-}
-
-/* ───────── Главная ───────── */
-function renderHome(){
-  const {sp,got}=stats();
-  $("#app").innerHTML=`
-    <div class="nav"><button class="back" id="bk">${BACK}Главная</button></div>
-    <div class="large">Каталог</div>
-    <div class="sub">Собрано ${got.length} из ${sp.length} видов</div>
-    <div class="mini"><i style="width:${sp.length?got.length/sp.length*100:0}%"></i></div>
-    <label class="search">${SEARCH_SVG}<input id="q" type="search" placeholder="Поиск" value="${esc(UIq)}"></label>
-    <div id="res"></div>`;
-  $("#bk").onclick=back;
   const q=$("#q"); q.oninput=()=>{UIq=q.value;homeRes();};
-  homeRes(); bar();
+  document.querySelectorAll("[data-flt]").forEach(b=>b.onclick=()=>{UIfilter=b.dataset.flt;renderHome();});
+  homeRes();
+  renderTabBar("home");
 }
 function homeRes(){
   const w=$("#res"); if(!w) return;
-  const {sp,got}=stats();
-  if(UIq.trim()){
-    const l=sp.filter(s=>matchQ(s,UIq));
-    w.innerHTML=l.length?`<div class="grp">${l.slice(0,80).map(specRow).join("")}</div>${l.length>80?`<div class="note">Показаны первые 80 из ${l.length}</div>`:""}`:`<div class="empty">Ничего не найдено</div>`;
+  const {sp}=stats(); const curMonth=new Date().getMonth();
+  let list=sp.filter(s=>matchQ(s,UIq));
+  if(UIfilter==="got") list=list.filter(s=>countFor(s.id)>0);
+  else if(UIfilter==="season") list=list.filter(s=>inSeason(s.season,curMonth));
+  else if(UIfilter==="e") list=list.filter(s=>s.ed==="e");
+  else if(UIfilter==="c") list=list.filter(s=>s.ed==="c");
+  else if(UIfilter==="p") list=list.filter(s=>s.ed==="p"||s.ed==="d");
+  if(UIq.trim()||UIfilter!=="all"){
+    w.innerHTML=list.length?`<div class="grp">${list.slice(0,100).map(specRow).join("")}</div>${list.length>100?`<div class="note">Показаны первые 100 из ${list.length}</div>`:""}`:`<div class="empty">По выбранному фильтру грибов не найдено</div>`;
     bindOpen(w); return;
   }
-  const cnt={};sp.forEach(s=>cnt[s.ed]=(cnt[s.ed]||0)+1);
-  const fr=(k,label,icon,n)=>`<button class="row" data-f="${k}"><span class="ico">${icon}</span><span class="t"><div class="n">${label}</div></span><span class="r">${n}${CHEV}</span></button>`;
+  const cnt={}; sp.forEach(s=>cnt[s.ed]=(cnt[s.ed]||0)+1);
   const dr=k=>`<button class="row" data-f="${k}"><span class="dot" style="background:var(${ED[k].var})"></span><span class="t"><div class="n">${ED[k].n}</div></span><span class="r">${cnt[k]||0}${CHEV}</span></button>`;
   w.innerHTML=`
-    <div class="grp">
-      ${fr("got","Собранные","✓",got.length)}
-      ${fr("new","Не собранные","○",sp.length-got.length)}
-      <button class="row" data-s="stats"><span class="ico">★</span><span class="t"><div class="n">Итоги и достижения</div></span><span class="r">${CHEV}</span></button>
-    </div>
-    <div class="cap">По съедобности</div>
-    <div class="grp">${["e","c","i","p","d"].map(dr).join("")}</div>
+    <div class="cap">Популярные в атласе</div><div class="grp">${sp.slice(0,6).map(specRow).join("")}</div>
+    <div class="cap">Разделы по съедобности</div><div class="grp">${["e","c","i","p","d"].map(dr).join("")}</div>
     <div class="cap">Каталог</div>
-    <div class="grp">${fr("all","Все грибы","≡",sp.length)}<button class="link" id="addc">Добавить свой гриб…</button></div>
-    <div class="note">Все данные хранятся на этом телефоне. Приложение работает без интернета и без аккаунта.</div>`;
+    <div class="grp"><button class="row" data-f="all"><span class="ico">≡</span><span class="t"><div class="n">Полный список видов</div></span><span class="r">${sp.length}${CHEV}</span></button>
+    <button class="link" id="addc">+ Добавить свой вид в атлас…</button></div>`;
+  bindOpen(w);
   w.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>go({v:"list",key:b.dataset.f}));
-  w.querySelector("[data-s]").onclick=()=>go({v:"stats"});
   $("#addc").onclick=()=>go({v:"add"});
 }
 
-/* ───────── Список ───────── */
+/* Список */
 let listQ="";
 function renderList(r){
   listQ="";
   $("#app").innerHTML=`
     <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
     <div class="large">${r.pick?"Выберите гриб":esc(FOLDER_TITLES[r.key]||"Грибы")}</div>
-    ${r.pick?`<div class="sub">Нажмите на подходящий вид, он отметится собранным вместе с вашим фото.</div>`:""}
-    <label class="search">${SEARCH_SVG}<input id="q" type="search" placeholder="Поиск"></label>
+    ${r.pick?`<div class="sub">Нажмите на подходящий вид — он отметится собранным.</div>`:""}
+    <label class="search" aria-label="Поиск">${SEARCH_SVG}<input id="q" type="search" placeholder="Поиск…"></label>
     <div id="res"></div>`;
   $("#bk").onclick=back;
   $("#q").oninput=e=>{listQ=e.target.value;listRes(r);};
-  listRes(r); if(r.pick) $("#barw").innerHTML=""; else bar();
+  listRes(r);
+  if(r.pick) $("#barw").innerHTML=""; else renderTabBar("home");
 }
 function listRes(r){
   const w=$("#res"); if(!w) return;
   const l=folderList(r.key).filter(s=>matchQ(s,listQ));
-  w.innerHTML=l.length?`<div class="grp">${l.map(specRow).join("")}</div>`:`<div class="empty">${r.key==="got"?"Пока ничего не собрано.<br>Отметьте гриб или нажмите камеру.":"Ничего нет"}</div>`;
+  w.innerHTML=l.length?`<div class="grp">${l.map(specRow).join("")}</div>`:`<div class="empty">${r.key==="got"?"Пока ничего не собрано.<br>Отметьте гриб или воспользуйтесь камерой.":"Ничего нет"}</div>`;
   if(r.pick) w.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>pickSpecies(b.dataset.open));
   else bindOpen(w);
 }
 
-/* ───────── Карточка гриба ───────── */
+/* Карточка гриба */
 function renderDetail(r){
   const s=allSpecies().find(x=>x.id===r.id); if(!s){back();return;}
   if(Det.sid!==s.id){Det.sid=s.id;Det.files=[];Det.thumb="";Det.qty=1;Det.err="";}
-  const n=countFor(s.id), meta=ED[s.ed]||ED.i, fl=findsFor(s.id), th=thumbFor(s.id);
-  const warn=(s.ed==="p"||s.ed==="d")?`<div class="warn d">${s.ed==="d"?"Смертельно ядовитый гриб. Даже небольшой кусочек может привести к гибели.":"Ядовитый гриб. Не употребляйте в пищу."}</div>`:(s.ed==="c"?`<div class="warn">Условно съедобный: нужна предварительная варка или вымачивание.</div>`:"");
+  const n=countFor(s.id),meta=ED[s.ed]||ED.i,fl=findsFor(s.id),th=thumbFor(s.id);
+  const warn=(s.ed==="p"||s.ed==="d")
+    ?`<div class="warn d">${s.ed==="d"?"<b>Смертельно ядовитый гриб.</b> Даже небольшой кусочек может привести к гибели.":"<b>Ядовитый гриб.</b> Не употребляйте в пищу."}</div>`
+    :(s.ed==="c"?`<div class="warn"><b>Условно съедобный:</b> требует предварительной варки или вымачивания.</div>`:"");
   $("#app").innerHTML=`
     <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
     <div class="hero">${th?`<img src="${esc(th)}" alt="">`:mush()}</div>
     ${credit(s.id)}
     <h2 class="title">${esc(s.ru)}</h2><div class="latin">${esc(s.lat)}</div>
     <div class="grp">
-      <div class="row"><span class="t"><div class="n">Съедобность</div></span><span class="r"><span class="dot" style="background:var(${meta.var})"></span>${esc(meta.one)}</span></div>
-      ${s.season?`<div class="row"><span class="t"><div class="n">Сезон</div></span><span class="r">${esc(s.season)}</span></div>`:""}
+      <div class="row"><span class="t"><div class="n">Категория</div></span><span class="r"><span class="dot" style="background:var(${meta.var})"></span>${esc(meta.one)}</span></div>
+      ${s.season?`<div class="row"><span class="t"><div class="n">Сезон плодоношения</div></span><span class="r">${esc(s.season)}</span></div>`:""}
     </div>
     ${warn}
-    <div class="cap">Описание</div>
-    <div class="grp"><div class="txt">${esc(s.desc)}</div></div>
-    <div class="cap">Добавить мою находку</div>
+    <div class="cap">Описание</div><div class="grp"><div class="txt">${esc(s.desc)}</div></div>
+    <div class="cap">Записать находку</div>
     <div class="grp">
-      ${Det.files.length<MAXP?`<label class="row" style="cursor:pointer"><span class="ico">📷</span><span class="t"><div class="n">${Det.files.length?"Добавить ещё фото":"Загрузить свои фото"}</div><div class="l" style="font-style:normal">Можно несколько, с разных ракурсов</div></span><span class="r">${CHEV}</span><input id="dph" type="file" accept="image/*" multiple hidden></label>`:""}
+      ${Det.files.length<MAXP?`<label class="row" style="cursor:pointer"><span class="ico">📷</span><span class="t"><div class="n">${Det.files.length?"Добавить ещё фото":"Прикрепить свои фото"}</div><div class="l" style="font-style:normal;font-family:var(--sans)">До ${MAXP} снимков с разных ракурсов</div></span><span class="r">${CHEV}</span><input id="dph" type="file" accept="image/*" multiple hidden></label>`:""}
       ${Det.files.length?`<div class="photos">${Det.files.map(f=>`<img src="${esc(f.dataUrl)}" alt="">`).join("")}</div><div style="height:10px"></div>`:""}
       ${Det.err?`<div class="txt" style="color:var(--p)">${esc(Det.err)}</div>`:""}
-      <div class="row"><span class="t"><div class="n">Количество</div></span><span class="r"><span class="step"><button id="dqm">−</button><span>${Det.qty}</span><button id="dqp">+</button></span></span></div>
+      <div class="row"><span class="t"><div class="n">Количество</div></span><span class="r"><span class="step"><button id="dqm" aria-label="Меньше">−</button><span>${Det.qty}</span><button id="dqp" aria-label="Больше">+</button></span></span></div>
+      <div class="row"><span class="t"><div class="n">Записать GPS-координаты</div><div class="l" style="font-style:normal;font-family:var(--sans)">Точка появится на карте находок</div></span><span class="r"><input type="checkbox" id="dgps" ${MapPrefs.saveGps?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)"></span></div>
     </div>
-    <div style="margin:12px 0 4px"><button class="btn" id="dadd">Добавить в собранные ×${Det.qty}</button>${Det.files.length?`<button class="link" id="dclr" style="display:block;width:100%;margin-top:8px">Убрать фото</button>`:""}</div>
-    <div class="cap">Мой сбор</div>
+    <div style="margin:12px 0 4px"><button class="btn" id="dadd">Добавить в собранные ×${Det.qty}</button>${Det.files.length?`<button class="link" id="dclr" style="text-align:center;margin-top:4px">Убрать фото</button>`:""}</div>
+    <div class="cap">Мои сборы этого вида</div>
     <div class="grp">
-      <div class="row"><span class="t"><div class="n">${n>0?"Собран":"Ещё не собран"}</div></span><span class="r"><span class="step"><button id="m1">−</button><span>${n}</span><button id="p1">+</button></span></span></div>
-      ${fl.map(f=>`<div class="row th">${f.thumb?`<span class="thumb"><img src="${esc(f.thumb)}" alt=""></span>`:`<span class="thumb">${mush()}</span>`}<span class="t"><div class="n">×${esc(f.qty)}</div><div class="l" style="font-style:normal">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}</div></span><button class="x" data-del="${esc(f.id)}" aria-label="Удалить запись">✕</button></div>${f.photos&&f.photos.length?`<div class="photos" style="padding-bottom:12px">${f.photos.map(p=>`<img src="${esc(p)}" alt="">`).join("")}</div>`:""}`).join("")}
+      <div class="row"><span class="t"><div class="n">${n>0?`Всего собрано: ${n}`:"Ещё не отмечен"}</div></span><span class="r"><span class="step"><button id="m1" aria-label="Убавить">−</button><span>${n}</span><button id="p1" aria-label="Прибавить">+</button></span></span></div>
+      ${fl.map(f=>`
+        <div class="row th">
+          ${f.thumb?`<span class="thumb"><img src="${esc(f.thumb)}" alt=""></span>`:`<span class="thumb">${mush()}</span>`}
+          <span class="t"><div class="n">×${esc(f.qty)}</div><div class="l" style="font-style:normal;font-family:var(--sans)">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}${f.geo?` · 📍 ${f.geo.lat.toFixed(4)}, ${f.geo.lon.toFixed(4)}`:""}</div></span>
+          ${f.geo?`<button class="x" data-gomap="${esc(f.id)}" title="Показать на карте">📍</button>`:""}
+          <button class="x" data-del="${esc(f.id)}" aria-label="Удалить запись">✕</button>
+        </div>
+        ${f.photos&&f.photos.length?`<div class="photos" style="padding-bottom:12px">${f.photos.map(p=>`<img src="${esc(p)}" alt="">`).join("")}</div>`:""}
+      `).join("")}
     </div>
-    ${s.custom?`<div class="grp" style="margin-top:18px"><button class="link" id="delc" style="color:var(--p)">Удалить из каталога</button></div>`:""}`;
+    ${s.custom?`<div class="grp" style="margin-top:18px"><button class="link" id="delc" style="color:var(--p);text-align:center">Удалить вид из каталога</button></div>`:""}`;
   $("#bk").onclick=back;
-  $("#p1").onclick=()=>adjust(s.id,1); $("#m1").onclick=()=>adjust(s.id,-1);
+  $("#p1").onclick=()=>adjust(s.id,1);
+  $("#m1").onclick=()=>adjust(s.id,-1);
+  $("#dgps").onchange=e=>{MapPrefs.saveGps=e.target.checked;localStorage.setItem("miceledia-gps",MapPrefs.saveGps?"1":"0");};
   const dph=$("#dph"); if(dph) dph.onchange=async e=>{
     const arr=[...e.target.files].filter(f=>f.type.startsWith("image/")); Det.err="";
     try{for(const f of arr.slice(0,MAXP-Det.files.length)){const big=await resizeImage(f,640,.7);Det.files.push(big);if(!Det.thumb)Det.thumb=(await resizeImage(f,200,.6)).dataUrl;}}catch(er){Det.err=er.message;}
-    renderDetail(r);};
+    renderDetail(r);
+  };
   $("#dqm").onclick=()=>{Det.qty=Math.max(1,Det.qty-1);renderDetail(r);};
   $("#dqp").onclick=()=>{Det.qty=Math.min(999,Det.qty+1);renderDetail(r);};
   const dc2=$("#dclr"); if(dc2) dc2.onclick=()=>{Det.files=[];Det.thumb="";renderDetail(r);};
   $("#dadd").onclick=async()=>{
-    const q=Det.qty, id=await addFind(s.id,q,Det.thumb,"",Det.files.map(f=>f.dataUrl));
+    const q=Det.qty,id=await addFind(s.id,q,Det.thumb,"",Det.files.map(f=>f.dataUrl));
     Det.files=[];Det.thumb="";Det.qty=1;Det.err="";
-    toast(`Добавлено в собранные: ${s.ru} ×${q}`,"Отменить",async()=>{await Store.del(id);});
+    toast(`Добавлено: ${s.ru} ×${q}`,"Отменить",async()=>{await Store.del(id);});
   };
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>Store.del(b.dataset.del));
+  document.querySelectorAll("[data-gomap]").forEach(b=>b.onclick=()=>go({v:"map",focusFind:b.dataset.gomap}));
   const dc=$("#delc"); if(dc) dc.onclick=async()=>{await Store.del(s.id);back();};
   $("#barw").innerHTML="";
 }
 
-/* ───────── Свой гриб ───────── */
+/* Свой вид */
 function renderAdd(){
   $("#app").innerHTML=`
     <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
-    <div class="large">Новый гриб</div>
+    <div class="large">Новый вид</div>
     <div class="field">Название</div><input class="t" id="cr" maxlength="80" placeholder="Русское название">
     <input class="t" id="cl" maxlength="80" placeholder="Латинское название (необязательно)">
-    <div class="field">Съедобность</div>
+    <div class="field">Категория съедобности</div>
     <select class="t" id="ce2">${Object.entries(ED).map(([k,v])=>`<option value="${k}">${esc(v.one)}</option>`).join("")}</select>
     <div class="field">Описание</div><textarea class="t" id="cd" rows="4" maxlength="400"></textarea>
-    <div style="margin-top:18px"><button class="btn" id="cs">Сохранить</button></div>`;
+    <div style="margin-top:18px"><button class="btn" id="cs">Сохранить в атлас</button></div>`;
   $("#bk").onclick=back;
   $("#cs").onclick=async()=>{
     const ru=$("#cr").value.trim(); if(!ru) return;
@@ -651,7 +752,7 @@ function renderAdd(){
   $("#barw").innerHTML="";
 }
 
-/* ───────── Определение по фото ───────── */
+/* Определение по фото */
 const Scan={files:[],thumb:"",qty:1,busy:false,status:"",result:null,sel:0,err:"",info:"",lastAdded:null};
 const MAXP=5;
 async function pickFiles(list){
@@ -670,70 +771,78 @@ async function pickFiles(list){
 }
 function clearPhotos(){Scan.files=[];Scan.thumb="";Scan.result=null;Scan.lastAdded=null;Scan.err="";Scan.info="";renderScan();}
 function renderScan(){
-  const r=Scan.result, n=Scan.files.length, la=Scan.lastAdded;
+  const r=Scan.result,n=Scan.files.length,la=Scan.lastAdded;
   $("#app").innerHTML=`
-    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
-    <div class="large">Определить</div>
-    <div class="grp" style="margin-top:12px"><div class="row" style="align-items:flex-start;padding:14px"><span class="ico">💡</span><span class="t"><div class="n" style="white-space:normal;font-weight:600">Загрузите несколько фото</div><div class="l" style="font-style:normal;white-space:normal;font-size:14px;line-height:1.4;margin-top:2px">3–5 снимков одного гриба с разных ракурсов: шляпка сверху, низ шляпки (пластинки или трубочки), ножка целиком вместе с основанием, срез. По одному снимку многие виды определить нельзя.</div></span></div></div>
-    <div class="cap">Фото${n?` · ${n} из ${MAXP}`:""}</div>
+    <div class="large" style="margin-top:6px">Определитель</div>
+    <div class="sub">Распознавание на устройстве без интернета</div>
+    <div class="grp" style="margin-top:12px"><div class="row" style="align-items:flex-start;padding:13px 14px"><span class="ico">💡</span><span class="t"><div class="n" style="white-space:normal">Сделайте 3–5 снимков с разных ракурсов</div><div class="l" style="font-style:normal;font-family:var(--sans);white-space:normal;font-size:13px;line-height:1.4;margin-top:2px">Шляпка сверху, пластинки или трубочки снизу, ножка с основанием и срез.</div></span></div></div>
+    <div class="cap">Снимки${n?` · ${n} из ${MAXP}`:""}</div>
     <div class="grp">
-      ${n<MAXP?`<label class="row" style="cursor:pointer"><span class="ico">📷</span><span class="t"><div class="n">${n?"Добавить ещё фото":"Выбрать фото"}</div></span><span class="r">${CHEV}</span><input id="ph" type="file" accept="image/*" multiple hidden></label>`:""}
-      ${n?`<div class="photos">${Scan.files.map(f=>`<img src="${esc(f.dataUrl)}" alt="">`).join("")}</div><div style="height:14px"></div>`:""}
-      <div class="row"><span class="t"><div class="n">Количество</div></span><span class="r"><span class="step"><button id="qm">−</button><span>${Scan.qty}</span><button id="qp">+</button></span></span></div>
-      ${n?`<button class="link" id="clr" style="padding:12px 14px;position:relative;font-size:16px">Убрать все фото</button>`:""}
+      ${n<MAXP?`<label class="row" style="cursor:pointer"><span class="ico">📷</span><span class="t"><div class="n">${n?"Добавить ещё фото":"Выбрать или снять фото"}</div></span><span class="r">${CHEV}</span><input id="ph" type="file" accept="image/*" multiple hidden></label>`:""}
+      ${n?`<div class="photos">${Scan.files.map(f=>`<img src="${esc(f.dataUrl)}" alt="">`).join("")}</div><div style="height:12px"></div>`:""}
+      <div class="row"><span class="t"><div class="n">Количество</div></span><span class="r"><span class="step"><button id="qm" aria-label="Меньше">−</button><span>${Scan.qty}</span><button id="qp" aria-label="Больше">+</button></span></span></div>
+      <div class="row"><span class="t"><div class="n">Отметить место на карте (GPS)</div></span><span class="r"><input type="checkbox" id="sgps" ${MapPrefs.saveGps?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)"></span></div>
+      ${n?`<button class="link" id="clr" style="padding:12px 14px;font-size:14px">Очистить фото</button>`:""}
     </div>
     ${Scan.info?`<div class="note">${esc(Scan.info)}</div>`:""}
-    ${n===1?`<div class="note">Добавьте ещё фото с других ракурсов, так результат точнее.</div>`:""}
-    ${n?`<div style="margin-top:16px"><button class="btn" id="go" ${Scan.busy?"disabled":""}>${Scan.busy?'<span class="spin"></span>'+esc(Scan.status||"Определяю…"):(r?"Определить заново":"Определить")}</button></div>`:""}
+    ${n===1?`<div class="note">Добавьте ещё 1–2 ракурса для более точного определения.</div>`:""}
+    ${n?`<div style="margin-top:14px"><button class="btn" id="go" ${Scan.busy?"disabled":""}>${Scan.busy?'<span class="spin"></span>'+esc(Scan.status||"Определяю…"):(r?"Определить заново":"Определить вид")}</button></div>`:""}
     ${Scan.err?`<div class="warn d">${esc(Scan.err)}</div>`:""}
     ${r?renderResult(r):""}
-    ${la?`<div class="cap">В собранных</div><div class="grp"><div class="row"><span class="chk">✓</span><span class="t"><div class="n">${esc(la.name)} ×${esc(la.qty)}</div><div class="l" style="font-style:normal">Добавлено в «Собранные»</div></span></div><button class="row" id="opg" style="color:var(--p)"><span class="t"><div class="n" style="color:var(--p)">Открыть «Собранные»</div></span><span class="r">${CHEV}</span></button></div>`:""}
-    <div class="note">Определение работает прямо на телефоне, без интернета, и бывает неточным. Никогда не употребляйте грибы в пищу, не проверив их у специалиста-миколога.</div>`;
-  $("#bk").onclick=back;
+    ${la?`<div class="cap">Записано в дневник</div><div class="grp"><div class="row"><span class="chk">✓</span><span class="t"><div class="n">${esc(la.name)} ×${esc(la.qty)}</div><div class="l" style="font-style:normal;font-family:var(--sans)">Добавлено в «Собранные»${la.hasGeo?" и на карту":""}</div></span></div>${la.hasGeo?`<button class="row" id="opg"><span class="t"><div class="n" style="color:var(--accent)">Показать на карте</div></span><span class="r">${CHEV}</span></button>`:`<button class="row" id="opg2"><span class="t"><div class="n" style="color:var(--accent)">Открыть «Собранные»</div></span><span class="r">${CHEV}</span></button>`}</div>`:""}
+    <div class="note">Нейросеть работает локально и может ошибаться. Никогда не употребляйте грибы в пищу без проверки специалистом.</div>`;
   const ph=$("#ph"); if(ph) ph.onchange=e=>{const f=e.target.files;pickFiles(f).then(()=>{try{e.target.value="";}catch(x){}});};
   $("#qm").onclick=()=>{Scan.qty=Math.max(1,Scan.qty-1);renderScan();};
   $("#qp").onclick=()=>{Scan.qty=Math.min(999,Scan.qty+1);renderScan();};
+  $("#sgps").onchange=e=>{MapPrefs.saveGps=e.target.checked;localStorage.setItem("miceledia-gps",MapPrefs.saveGps?"1":"0");};
   const g=$("#go"); if(g) g.onclick=identify;
   const c=$("#clr"); if(c) c.onclick=clearPhotos;
-  const o=$("#opg"); if(o) o.onclick=()=>go({v:"list",key:"got"});
+  const o=$("#opg"); if(o) o.onclick=()=>go({v:"map",focusFind:la&&la.id});
+  const o2=$("#opg2"); if(o2) o2.onclick=()=>go({v:"list",key:"got"});
   const pm=$("#pickm"); if(pm) pm.onclick=()=>go({v:"list",key:"all",pick:true});
   document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{Scan.sel=+b.dataset.sel;renderScan();});
   const ad=$("#add"); if(ad) ad.onclick=confirmAdd;
-  $("#barw").innerHTML="";
+  renderTabBar("scan");
 }
 function renderResult(r){
-  const manual=`<div style="margin-top:12px"><button class="btn sec" id="pickm">Выбрать гриб из каталога вручную</button></div>`;
-  const more=`Добавьте фото с других ракурсов (низ шляпки, ножка с основанием, срез) и нажмите «Определить заново».`;
-  if(r.notMushroom) return `<div class="cap">Результат</div><div class="grp"><div class="txt"><b>Гриб на фото не найден.</b><br>${esc(r.comment||"Попробуйте сделать более чёткое фото крупным планом.")}</div></div>${manual}`;
+  const manual=`<div style="margin-top:10px"><button class="btn sec" id="pickm">Выбрать вид вручную из каталога</button></div>`;
+  const more=`Добавьте фото с других ракурсов (низ шляпки, ножка, срез) и повторите.`;
+  if(r.notMushroom) return `<div class="cap">Результат</div><div class="grp"><div class="txt"><b>Гриб на фото не распознан.</b><br>${esc(r.comment||"Сделайте более чёткий снимок крупным планом.")}</div></div>${manual}`;
   const c=r.candidates||[];
-  if(!c.length) return `<div class="cap">Результат</div><div class="grp"><div class="txt"><b>Не удалось определить вид.</b><br>${esc(r.comment||more)}${r.other?`<br>Возможно: ${esc(r.other)}`:""}${r.comment?`<br><br>${more}`:""}</div></div>${manual}`;
-  const low=c[0].conf<90, la=Scan.lastAdded, added=la&&la.sel===Scan.sel;
-  return `<div class="cap">Результат</div>
-    ${r.danger?`<div class="warn d" style="margin:0 0 10px">Среди вариантов есть ядовитый вид. Не употребляйте гриб в пищу без проверки специалистом, даже если первый вариант съедобный.</div>`:""}
-    <div class="grp">${c.map((x,i)=>{const th=wikiImg(x.sp.id);return `<button class="cand ${Scan.sel===i?"on":""}" data-sel="${i}">
-      <span class="thumb">${th?`<img src="${esc(th)}" alt="">`:mush()}</span>
-      <span class="t" style="flex:1;min-width:0"><div class="n" style="font-size:17px">${esc(x.sp.ru)}</div><div class="l" style="font-size:13px;color:var(--mute);font-style:italic">${esc(x.sp.lat)}</div>${x.why?`<div style="font-size:13px;color:var(--mute);margin-top:2px">${esc(x.why)}</div>`:""}</span>
-      <span class="pct">${Math.round(x.conf)}%</span></button>`;}).join("")}</div>
-    ${low?`<div class="note">Не уверен, проверьте вручную и выберите подходящий вариант. По одному фото верный вид оказывается первым примерно в 6 случаях из 10. ${esc(more)}</div>`:""}
+  if(!c.length) return `<div class="cap">Результат</div><div class="grp"><div class="txt"><b>Не удалось определить вид.</b><br>${esc(r.comment||more)}</div></div>${manual}`;
+  const low=c[0].conf<85,la=Scan.lastAdded,added=la&&la.sel===Scan.sel;
+  return `<div class="cap">Вероятные виды</div>
+    ${r.danger?`<div class="warn d" style="margin:0 0 10px"><b>Внимание:</b> среди похожих видов есть ядовитый или смертельно ядовитый гриб!</div>`:""}
+    <div class="grp">${c.map((x,i)=>{
+      const th=wikiImg(x.sp.id),ed=ED[x.sp.ed]||ED.i;
+      return `<button class="cand ${Scan.sel===i?"on":""}" data-sel="${i}">
+        <span class="thumb">${th?`<img src="${esc(th)}" alt="">`:mush()}</span>
+        <span class="t" style="flex:1;min-width:0"><div class="n">${esc(x.sp.ru)}</div><div class="l">${esc(x.sp.lat)}</div><div class="meta-line"><span class="dot" style="background:${ed.hex};width:7px;height:7px"></span><span>${esc(ed.one)}</span></div></span>
+        <span class="pct">${Math.round(x.conf)}%</span></button>`;
+    }).join("")}</div>
+    ${low?`<div class="note">Уверенность невысока — сверьте признаки по карточке вида. ${esc(more)}</div>`:""}
     ${r.comment?`<div class="note">${esc(r.comment)}</div>`:""}
-    ${added?"":`<div style="margin-top:14px"><button class="btn" id="add">Добавить в собранные: ${esc(c[Scan.sel].sp.ru)} ×${Scan.qty}</button></div>`}
+    ${added?"":`<div style="margin-top:12px"><button class="btn" id="add">Добавить в собранные: ${esc(c[Scan.sel].sp.ru)} ×${Scan.qty}</button></div>`}
     ${manual}`;
 }
 async function confirmAdd(){
   const c=Scan.result.candidates[Scan.sel]; if(!c) return;
-  const id=await addFind(c.sp.id,Scan.qty,Scan.thumb);
-  Scan.lastAdded={sel:Scan.sel,id,name:c.sp.ru,qty:Scan.qty}; renderScan();
+  const id=await addFind(c.sp.id,Scan.qty,Scan.thumb,"",Scan.files.map(f=>f.dataUrl).slice(0,3));
+  const saved=Store.finds.get(id);
+  Scan.lastAdded={sel:Scan.sel,id,name:c.sp.ru,qty:Scan.qty,hasGeo:!!(saved&&saved.geo)};
+  renderScan();
   toast(`Добавлено в собранные: ${c.sp.ru} ×${Scan.qty}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
 }
 async function pickSpecies(sid){
   const s=allSpecies().find(x=>x.id===sid); if(!s) return;
-  const q=Scan.qty, id=await addFind(sid,q,Scan.thumb);
-  Scan.lastAdded={sel:-1,id,name:s.ru,qty:q};
+  const q=Scan.qty,id=await addFind(sid,q,Scan.thumb);
+  const saved=Store.finds.get(id);
+  Scan.lastAdded={sel:-1,id,name:s.ru,qty:q,hasGeo:!!(saved&&saved.geo)};
   back();
   toast(`Добавлено в собранные: ${s.ru} ×${q}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
 }
 async function identify(){
-  Scan.busy=true;Scan.err="";Scan.result=null;Scan.lastAdded=null;Scan.status="Запускаю…";renderScan();
+  Scan.busy=true;Scan.err="";Scan.result=null;Scan.lastAdded=null;Scan.status="Запускаю модель…";renderScan();
   const tick=()=>new Promise(r=>setTimeout(r,30));
   try{
     await ML.init(m=>{Scan.status=m;renderScan();});
@@ -742,74 +851,220 @@ async function identify(){
       Scan.status=`Анализирую фото ${i+1} из ${Scan.files.length}…`;renderScan();await tick();
       embs.push(await ML.embed(Scan.files[i].blob));
     }
-    const res=ML.classify(embs), sp=allSpecies(), byId=new Map(sp.map(s=>[s.id,s]));
-    const cands=res.slice(0,3).map(r=>({sp:byId.get(ML.ids[r.idx]),conf:r.conf,why:""})).filter(c=>c.sp);
+    const res=ML.classify(embs),sp=allSpecies(),byId=new Map(sp.map(s=>[s.id,s]));
+    const cands=res.slice(0,3).map(r=>({sp:byId.get(ML.ids[r.idx]),conf:r.conf})).filter(c=>c.sp);
     const bad=cands.some(c=>c.sp.ed==="p"||c.sp.ed==="d");
-    let comment="";
     const unsure=res.maxSim!==undefined&&res.maxSim<ML.minSim;
-    if(unsure) comment="Похоже на фото не гриба или на вид, которого нет в каталоге. "+comment;
-    Scan.result={notMushroom:false,candidates:unsure&&cands[0].conf<30?[]:cands,other:"",comment,danger:bad};
-    Scan.sel=0; Scan.busy=false; renderScan();
+    const comment=unsure?"Низкое сходство с эталонами: возможно, в кадре не гриб или редкий вид вне атласа.":"";
+    Scan.result={notMushroom:false,candidates:unsure&&cands[0]&&cands[0].conf<30?[]:cands,comment,danger:bad};
+    Scan.sel=0;
     const top=Scan.result.candidates[0];
     if(top&&top.conf>=90&&!unsure&&!bad){
-      const id=await addFind(top.sp.id,Scan.qty,Scan.thumb);
-      Scan.lastAdded={sel:0,id,name:top.sp.ru,qty:Scan.qty}; renderScan();
-      toast(`Автоматически добавлено в собранные: ${top.sp.ru} ×${Scan.qty}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
+      const id=await addFind(top.sp.id,Scan.qty,Scan.thumb,"",Scan.files.map(f=>f.dataUrl).slice(0,3));
+      const saved=Store.finds.get(id);
+      Scan.lastAdded={sel:0,id,name:top.sp.ru,qty:Scan.qty,hasGeo:!!(saved&&saved.geo)};
+      Scan.busy=false; renderScan();
+      toast(`Автоматически добавлено: ${top.sp.ru} ×${Scan.qty}`,"Отменить",async()=>{await Store.del(id);Scan.lastAdded=null;if(cur().v==="scan")renderScan();});
+      return;
     }
+    Scan.busy=false; renderScan();
   }catch(e){
     Scan.busy=false;
-    Scan.err="Не удалось определить: "+((e&&e.message)||"ошибка")+". Перезапустите приложение и попробуйте снова.";
+    Scan.err="Не удалось определить: "+((e&&e.message)||"ошибка")+".";
     renderScan();
   }
 }
 
-/* ───────── Итоги ───────── */
+/* КАРТА НАХОДОК */
+let leafletMap=null,userPos=null;
+const TILE_URL="https://tile.opentopomap.org/{z}/{x}/{y}.png";
+const TILE_CACHE="miceledia-tiles-v1";
+function latLonToTile(lat,lon,z){
+  const n=2**z,x=Math.floor((lon+180)/360*n),rad=lat*Math.PI/180;
+  return {x,y:Math.floor((1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)/2*n)};
+}
+async function cacheCurrentArea(btn){
+  if(!leafletMap) return;
+  if(!navigator.onLine){toast("Для скачивания нужен интернет");return;}
+  const b=leafletMap.getBounds(),zMin=Math.max(11,Math.min(14,Math.round(leafletMap.getZoom()))),zMax=Math.min(15,zMin+1);
+  const urls=[];
+  for(let z=zMin;z<=zMax;z++){
+    const tl=latLonToTile(b.getNorth(),b.getWest(),z),br=latLonToTile(b.getSouth(),b.getEast(),z);
+    for(let x=tl.x;x<=br.x;x++)for(let y=tl.y;y<=br.y;y++)urls.push(TILE_URL.replace("{z}",z).replace("{x}",x).replace("{y}",y));
+  }
+  if(urls.length>150){toast(`Слишком большая область (${urls.length} тайлов, максимум 150). Приблизьте карту.`);return;}
+  btn.disabled=true;
+  let done=0,ok=0;
+  const cache=await caches.open(TILE_CACHE);
+  for(const u of urls){
+    try{
+      if(await cache.match(u)) ok++;
+      else{const r=await fetch(u);if(r.ok){await cache.put(u,r);ok++;}await new Promise(r=>setTimeout(r,120));}
+    }catch(e){}
+    done++;
+    btn.textContent=`${Math.round(done/urls.length*100)}%…`;
+  }
+  const keys=await cache.keys();
+  MapPrefs.cachedTiles=keys.length;
+  localStorage.setItem("miceledia-cached-tiles",String(keys.length));
+  btn.disabled=false;btn.textContent="Скачать квадрат";
+  toast(`Сохранено в кэш: ${ok} из ${urls.length} (всего офлайн: ${keys.length})`);
+  const st=$("#tile-stat"); if(st) st.textContent=`Тайлов в кэше: ${keys.length}`;
+}
+function renderMap(r){
+  const {sp,geoCount}=stats();
+  const byId=new Map(sp.map(s=>[s.id,s]));
+  const geoFinds=[...Store.finds.entries()].map(([k,v])=>({id:k,...v})).filter(f=>f.geo&&typeof f.geo.lat==="number"&&typeof f.geo.lon==="number").sort((a,b)=>b.ts-a.ts);
+  $("#app").innerHTML=`
+    <div class="header-brand"><div><div class="large">Карта находок</div><div class="sub">${geoCount?`Отмечено точек: ${geoCount}`:"Пока нет точек с координатами"}</div></div><button class="btn sec sm" id="loc-me" style="width:auto">📍 Где я</button></div>
+    <div class="map-box">
+      <div class="map-overlay"><span class="map-pill">${navigator.onLine?"Онлайн · OpenTopoMap":"Офлайн · кэш"}</span><span class="map-pill" id="tile-stat">Тайлов в кэше: ${MapPrefs.cachedTiles}</span></div>
+      <div id="map"></div>
+    </div>
+    <div class="grp" style="margin-top:10px">
+      <div class="row"><span class="t"><div class="n">Скачать участок для леса</div><div class="l" style="font-style:normal;font-family:var(--sans);white-space:normal">Наведите карту на нужное место (до 150 тайлов)</div></span><button class="btn sm" id="dl-area" style="width:auto">Скачать квадрат</button></div>
+      <label class="row" style="cursor:pointer"><span class="t"><div class="n">Свой слой или снимок карты</div><div class="l" style="font-style:normal;font-family:var(--sans);white-space:normal">${MapPrefs.customFile?`Загружен: ${esc(MapPrefs.customFile.name)} (до закрытия приложения)`:"GeoJSON или картинка (.geojson, .json, .png, .jpg)"}</div></span><span class="r" style="color:var(--accent);font-weight:600">Выбрать${CHEV}</span><input id="map-file" type="file" accept=".json,.geojson,image/*" hidden></label>
+    </div>
+    <div id="compass-wrap"></div>
+    <div class="cap">Точки сбора (${geoFinds.length})</div>
+    ${geoFinds.length?`<div class="grp">${geoFinds.map(f=>{
+      const s=byId.get(f.sid),ed=ED[(s&&s.ed)||"i"]||ED.i;
+      return `<div class="row th"><span class="thumb">${f.thumb?`<img src="${esc(f.thumb)}" alt="">`:(s&&wikiImg(s.id)?`<img src="${esc(wikiImg(s.id))}" alt="">`:mush())}</span>
+        <span class="t" data-pan="${esc(f.id)}" style="cursor:pointer"><div class="n">${esc(s?s.ru:"Гриб")} ×${esc(f.qty)}</div><div class="l" style="font-style:normal;font-family:var(--sans)">${esc(fmtDate(f.ts))} · ${f.geo.lat.toFixed(5)}, ${f.geo.lon.toFixed(5)}</div></span>
+        <span class="dot" style="background:${ed.hex}"></span></div>`;
+    }).join("")}</div>`:`<div class="empty">Сохраните находку с включённым GPS, чтобы увидеть свои грибные места на карте.</div>`}`;
+  $("#dl-area").onclick=function(){cacheCurrentArea(this);};
+  $("#map-file").onchange=async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const name=file.name.toLowerCase();
+    try{
+      if(name.endsWith(".json")||name.endsWith(".geojson")){
+        MapPrefs.customFile={name:file.name,type:"geojson",data:JSON.parse(await file.text())};
+      }else if(file.type.startsWith("image/")){
+        const b=leafletMap?leafletMap.getBounds():null;
+        MapPrefs.customFile={name:file.name,type:"image",url:URL.createObjectURL(file),bounds:b?[[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()]]:[[55.70,37.55],[55.80,37.70]]};
+      }else return;
+      toast(`Слой добавлен: ${file.name}`);renderMap(r);
+    }catch(err){toast("Не удалось прочитать файл карты");}
+  };
+  initLeafletMap(geoFinds,byId,r&&r.focusFind);
+  $("#loc-me").onclick=async()=>{
+    const p=await getPosition(5000);
+    if(!p){toast("Не удалось определить геопозицию");return;}
+    userPos=p;
+    if(leafletMap){leafletMap.setView([p.lat,p.lon],14);L.circleMarker([p.lat,p.lon],{radius:7,color:"#1B4332",fillColor:"#52B788",fillOpacity:1,weight:2}).addTo(leafletMap).bindPopup("Вы здесь");}
+    updateCompass(geoFinds,byId);
+  };
+  document.querySelectorAll("[data-pan]").forEach(el=>el.onclick=()=>{
+    const f=geoFinds.find(x=>x.id===el.dataset.pan);
+    if(f&&leafletMap){leafletMap.setView([f.geo.lat,f.geo.lon],15);window.scrollTo(0,0);}
+  });
+  renderTabBar("map");
+}
+function initLeafletMap(geoFinds,byId,focusId){
+  const el=document.getElementById("map");
+  if(!el) return;
+  if(typeof L==="undefined"){el.innerHTML='<div class="empty">Карта недоступна</div>';return;}
+  if(leafletMap){leafletMap.remove();leafletMap=null;}
+  const focusItem=focusId?geoFinds.find(x=>x.id===focusId):null;
+  const center=focusItem?[focusItem.geo.lat,focusItem.geo.lon]:(geoFinds.length?[geoFinds[0].geo.lat,geoFinds[0].geo.lon]:[53.9,27.56]);
+  const zoom=focusItem||geoFinds.length?13:6;
+  leafletMap=L.map("map",{zoomControl:false}).setView(center,zoom);
+  L.control.zoom({position:"bottomright"}).addTo(leafletMap);
+  L.tileLayer(TILE_URL,{maxZoom:17,crossOrigin:true,attribution:'© OpenStreetMap, SRTM · © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'}).addTo(leafletMap);
+  const cf=MapPrefs.customFile;
+  if(cf){
+    if(cf.type==="geojson"){
+      const layer=L.geoJSON(cf.data,{style:{color:"#2D6A4F",weight:2,fillOpacity:.15}}).addTo(leafletMap);
+      try{leafletMap.fitBounds(layer.getBounds());}catch(e){}
+    }else if(cf.type==="image") L.imageOverlay(cf.url,cf.bounds,{opacity:.85}).addTo(leafletMap);
+  }
+  geoFinds.forEach(f=>{
+    const s=byId.get(f.sid),ed=ED[(s&&s.ed)||"i"]||ED.i;
+    const icon=L.divIcon({className:"",html:`<div class="pin-dot" style="background:${ed.hex}"></div>`,iconSize:[18,18],iconAnchor:[9,9]});
+    const m=L.marker([f.geo.lat,f.geo.lon],{icon}).addTo(leafletMap);
+    m.bindPopup(`<b>${esc(s?s.ru:"Гриб")} ×${esc(f.qty)}</b><br><small>${esc(fmtDate(f.ts))}</small>`);
+    if(focusItem&&f.id===focusItem.id) m.openPopup();
+  });
+  if(userPos) L.circleMarker([userPos.lat,userPos.lon],{radius:7,color:"#1B4332",fillColor:"#52B788",fillOpacity:1,weight:2}).addTo(leafletMap).bindPopup("Вы здесь");
+  updateCompass(geoFinds,byId);
+}
+function updateCompass(geoFinds,byId){
+  const cw=$("#compass-wrap"); if(!cw) return;
+  if(!userPos||!geoFinds.length){cw.innerHTML="";return;}
+  const nearest=geoFinds.map(f=>({f,dist:haversineKm(userPos.lat,userPos.lon,f.geo.lat,f.geo.lon),brg:bearingDeg(userPos.lat,userPos.lon,f.geo.lat,f.geo.lon)})).sort((a,b)=>a.dist-b.dist).slice(0,3);
+  cw.innerHTML=`<div class="cap">Ближайшие точки (работает без интернета)</div><div class="grp">${nearest.map(({f,dist,brg})=>{
+    const s=byId.get(f.sid),dStr=dist<1?`${Math.round(dist*1000)} м`:`${dist.toFixed(1)} км`;
+    return `<div class="row"><span class="ico">🧭</span><span class="t"><div class="n">${esc(s?s.ru:"Точка")}</div><div class="l" style="font-style:normal;font-family:var(--sans)">Направление: ${compassDir(brg)} (${Math.round(brg)}°)</div></span><span class="r" style="font-weight:700;color:var(--accent)">${dStr}</span></div>`;
+  }).join("")}</div>`;
+}
+
+/* Дневник */
 const ACH=[
-  ["Первая находка","Отметить первый гриб",st=>st.species>=1],
+  ["Первая находка","Отметить первый гриб в атласе",st=>st.species>=1],
   ["10 видов","Собрать 10 разных видов",st=>st.species>=10],
   ["25 видов","Собрать 25 разных видов",st=>st.species>=25],
   ["50 видов","Собрать 50 разных видов",st=>st.species>=50],
-  ["Корзина полна","Набрать 100 грибов",st=>st.total>=100],
+  ["Полная корзина","Набрать 100 грибов суммарно",st=>st.total>=100],
+  ["Картограф леса","Сохранить 5 точек с GPS-координатами",st=>st.geo>=5],
   ["Царь грибов","Найти белый гриб",st=>st.has("boletus-edulis")],
   ["Рыжая радость","Найти рыжик настоящий",st=>st.has("lactarius-deliciosus")],
-  ["Лисичкин друг","Найти лисичку",st=>st.has("cantharellus-cibarius")],
-  ["Знаток ядов","Встретить мухомор красный",st=>st.has("amanita-muscaria")],
+  ["Лисичкин друг","Найти лисичку обыкновенную",st=>st.has("cantharellus-cibarius")],
 ];
 function renderStats(){
-  const {sp,got,total}=stats();
-  const st={species:got.length,total,has:id=>countFor(id)>0};
+  const {sp,got,total,geoCount}=stats();
+  const st={species:got.length,total,geo:geoCount,has:id=>countFor(id)>0};
   const finds=[...Store.finds.entries()].map(([k,v])=>({id:k,...v})).sort((a,b)=>b.ts-a.ts).slice(0,40);
   $("#app").innerHTML=`
-    <div class="nav"><button class="back" id="bk">${BACK}Назад</button></div>
-    <div class="large">Итоги</div>
-    <div class="grp" style="margin-top:12px"><div class="stat"><div><b>${got.length}</b><small>видов</small></div><div><b>${total}</b><small>грибов</small></div><div><b>${sp.length?Math.round(got.length/sp.length*100):0}%</b><small>каталога</small></div></div></div>
+    <div class="large" style="margin-top:6px">Дневник сборов</div><div class="sub">Статистика, достижения и резервная копия</div>
+    <div class="grp" style="margin-top:12px"><div class="stat"><div><b>${got.length}</b><small>видов</small></div><div><b>${total}</b><small>грибов</small></div><div><b>${geoCount}</b><small>точек на карте</small></div></div></div>
     <div class="cap">Достижения</div>
-    <div class="grp">${ACH.map(([n,d,f])=>{const ok=f(st);return `<div class="row ${ok?"":"lock"}"><span style="font-size:22px">${ok?"🏅":"🔒"}</span><span class="t"><div class="n">${esc(n)}</div><div class="l" style="font-style:normal">${esc(d)}</div></span></div>`;}).join("")}</div>
-    <div class="cap">Последние находки</div>
-    ${finds.length?`<div class="grp">${finds.map(f=>{const s=sp.find(x=>x.id===f.sid);return `<button class="row th" data-open="${esc(f.sid)}"><span class="thumb">${f.thumb?`<img src="${esc(f.thumb)}" alt="">`:(wikiImg(f.sid)?`<img src="${esc(wikiImg(f.sid))}" alt="">`:mush())}</span><span class="t"><div class="n">${esc(s?s.ru:"Удалённый вид")} ×${esc(f.qty)}</div><div class="l" style="font-style:normal">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}</div></span><span class="r">${CHEV}</span></button>`;}).join("")}</div>`:`<div class="empty">Пока пусто</div>`}
-    <div class="cap">Данные</div>
-    <div class="grp"><button class="link" id="exp">Копировать резервную копию</button><button class="link" id="imp" style="border-top:1px solid var(--line)">Восстановить из копии…</button></div><div id="impw"></div>`;
-  $("#bk").onclick=back; bindOpen($("#app"));
-  $("#imp").onclick=()=>{
-    $("#impw").innerHTML=`<textarea class="t" id="impt" rows="6" placeholder="Вставьте сюда скопированную резервную копию"></textarea><div style="margin-top:10px"><button class="btn" id="impgo">Восстановить</button></div>`;
-    $("#impgo").onclick=async()=>{
-      try{
-        const j=JSON.parse($("#impt").value);
-        for(const [k,v] of Object.entries(j.finds||{})) if(k.startsWith("f_")) Store.finds.set(k,v);
-        for(const [k,v] of Object.entries(j.custom||{})) if(k.startsWith("c_")) Store.custom.set(k,v);
-        Store.persist();Store.emit();toast("Данные восстановлены");renderStats();
-      }catch(e){toast("Не удалось прочитать копию");}
-    };
+    <div class="grp">${ACH.map(([n,d,f])=>{const ok=f(st);return `<div class="row ${ok?"":"lock"}"><span style="font-size:21px">${ok?"🏅":"🔒"}</span><span class="t"><div class="n">${esc(n)}</div><div class="l" style="font-style:normal;font-family:var(--sans)">${esc(d)}</div></span></div>`;}).join("")}</div>
+    <div class="cap">Журнал последних находок</div>
+    ${finds.length?`<div class="grp">${finds.map(f=>{
+      const s=sp.find(x=>x.id===f.sid);
+      return `<button class="row th" data-open="${esc(f.sid)}"><span class="thumb">${f.thumb?`<img src="${esc(f.thumb)}" alt="">`:(wikiImg(f.sid)?`<img src="${esc(wikiImg(f.sid))}" alt="">`:mush())}</span>
+        <span class="t"><div class="n">${esc(s?s.ru:"Вид")} ×${esc(f.qty)}</div><div class="l" style="font-style:normal;font-family:var(--sans)">${esc(fmtDate(f.ts))}${f.manual?" · вручную":" · по фото"}${f.geo?" · 📍":""}</div></span><span class="r">${CHEV}</span></button>`;
+    }).join("")}</div>`:`<div class="empty">Пока нет записей в дневнике</div>`}
+    <div class="cap">Резервная копия данных</div>
+    <div class="grp">
+      <div class="row"><span class="t"><div class="n">Включать GPS-координаты</div></span><span class="r"><input type="checkbox" id="exp-geo" checked style="width:18px;height:18px;accent-color:var(--accent)"></span></div>
+      <button class="link" id="exp">Скопировать резервную копию (JSON)</button>
+      <button class="link" id="exp-file" style="border-top:1px solid var(--line)">Скачать файлом (.json)</button>
+      <button class="link" id="imp" style="border-top:1px solid var(--line)">Восстановить из копии…</button>
+    </div><div id="impw"></div>`;
+  bindOpen($("#app"));
+  const buildBackup=()=>{
+    const incGeo=$("#exp-geo")&&$("#exp-geo").checked,findsObj={};
+    Store.finds.forEach((v,k)=>{const copy={...v};if(!incGeo)delete copy.geo;findsObj[k]=copy;});
+    return JSON.stringify({finds:findsObj,custom:Object.fromEntries(Store.custom)});
   };
   $("#exp").onclick=async()=>{
-    const data=JSON.stringify({finds:Object.fromEntries(Store.finds),custom:Object.fromEntries(Store.custom)});
-    try{await navigator.clipboard.writeText(data);toast("Скопировано");}
-    catch(e){$("#app").insertAdjacentHTML("beforeend",`<textarea class="t" rows="10" readonly>${esc(data)}</textarea>`);}
+    const data=buildBackup();
+    try{await navigator.clipboard.writeText(data);toast("Резервная копия скопирована");}
+    catch(e){$("#app").insertAdjacentHTML("beforeend",`<textarea class="t" rows="8" readonly>${esc(data)}</textarea>`);}
   };
-  $("#barw").innerHTML="";
+  $("#exp-file").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([buildBackup()],{type:"application/json"}));
+    a.download=`miceledia-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  $("#imp").onclick=()=>{
+    $("#impw").innerHTML=`<textarea class="t" id="impt" rows="5" placeholder="Вставьте JSON резервной копии"></textarea><div style="margin-top:10px"><button class="btn" id="impgo">Восстановить</button></div>`;
+    $("#impgo").onclick=async()=>{
+      try{
+        const j=JSON.parse($("#impt").value); if(!j||typeof j!=="object") throw new Error("bad");
+        let count=0;
+        for(const [k,v] of Object.entries(j.finds||{})) if(k.startsWith("f_")&&v&&typeof v==="object"&&typeof v.sid==="string"&&typeof v.qty==="number"){Store.finds.set(k,v);count++;}
+        for(const [k,v] of Object.entries(j.custom||{})) if(k.startsWith("c_")&&v&&typeof v==="object"&&typeof v.ru==="string"){Store.custom.set(k,v);count++;}
+        Store.persist();Store.emit();toast(`Восстановлено записей: ${count}`);renderStats();
+      }catch(e){toast("Ошибка формата резервной копии");}
+    };
+  };
+  renderTabBar("stats");
 }
 
-/* ───────── toast ───────── */
 let toastT;
 function toast(msg,act,fn){
   let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t);}
@@ -818,27 +1073,26 @@ function toast(msg,act,fn){
   clearTimeout(toastT); toastT=setTimeout(()=>t&&t.remove(),6000);
 }
 
-/* ───────── вступительная анимация ───────── */
 (function(){
   const sp=document.getElementById("splash"); let done=false;
-  function finish(){
-    if(done) return; done=true;
-    sp.classList.add("out"); document.body.classList.remove("booting");
-    setTimeout(()=>sp.remove(),800);
-  }
+  function finish(){if(done)return;done=true;sp.classList.add("out");document.body.classList.remove("booting");setTimeout(()=>sp.remove(),700);}
   sp.addEventListener("click",finish);
-  setTimeout(finish,matchMedia("(prefers-reduced-motion:reduce)").matches?600:2700);
+  setTimeout(finish,matchMedia("(prefers-reduced-motion:reduce)").matches?400:1800);
 })();
 
-/* ───────── работа без интернета (service worker) ───────── */
 const Offline={state:localStorage.getItem("miceledia-offline")==="1"?"ready":"idle",pct:0};
 function offlineLine(){
-  if(Offline.state==="ready") return "✓ Готово: приложение работает без интернета";
-  if(Offline.state==="loading") return `Скачиваю данные для работы без интернета: ${Offline.pct}%. Не закрывайте приложение.`;
-  if(Offline.state==="error") return "Не удалось скачать данные. Подключитесь к интернету и перезапустите приложение.";
+  if(Offline.state==="ready") return "✓ Атлас и нейросеть готовы к работе без интернета";
+  if(Offline.state==="loading") return `Загрузка офлайн-базы: ${Offline.pct}%…`;
+  if(Offline.state==="error") return "Не удалось сохранить данные для работы без интернета.";
   return "";
 }
-function updOffline(){const e=document.getElementById("offl");if(e){e.textContent=offlineLine();e.style.display=offlineLine()?"":"none";}}
+function updOffline(){
+  const e=document.getElementById("offl");
+  if(e){e.textContent=offlineLine();e.style.display=offlineLine()?"":"none";}
+  const b=document.getElementById("offl-badge");
+  if(b&&Offline.state==="ready") b.textContent="✓ Офлайн";
+}
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("message",ev=>{
     const m=ev.data||{};
@@ -853,14 +1107,13 @@ if("serviceWorker" in navigator){
   }).catch(()=>{});
 }
 
-/* ───────── запуск ───────── */
 function render(){
   const r=cur();
-  if(r.v==="start") renderStart();
-  else if(r.v==="home") renderHome();
+  if(r.v==="home") renderHome();
   else if(r.v==="list") renderList(r);
   else if(r.v==="detail") renderDetail(r);
   else if(r.v==="scan") renderScan();
+  else if(r.v==="map") renderMap(r);
   else if(r.v==="stats") renderStats();
   else if(r.v==="add") renderAdd();
 }
@@ -873,13 +1126,13 @@ Store.listeners.add(()=>{
       if(r.v==="home") homeRes(); else if(r.v==="list") listRes(r);
       return;
     }
-    if(r.v==="scan"||r.v==="add") return;
+    if(r.v==="scan"||r.v==="add"||r.v==="map") return;
     render();
   });
 });
 render();
-Store.init().then(()=>{if(cur().v!=="scan"&&cur().v!=="add")render();});
-fetch("images.json").then(r=>r.ok?r.json():{}).then(j=>{IMG=j||{};if(cur().v!=="scan"&&cur().v!=="add")render();}).catch(()=>{});
+Store.init().then(()=>{if(!["scan","add","map"].includes(cur().v))render();});
+fetch("images.json").then(r=>r.ok?r.json():{}).then(j=>{IMG=j||{};if(!["scan","add","map"].includes(cur().v))render();}).catch(()=>{});
 </script>
 </body>
 </html>

@@ -82,9 +82,10 @@ const ML=(function(){
   function dot(a,b,off){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[off+i];return s;}
   /* возвращает [{idx,conf}] по убыванию; embs — эмбеддинги всех фото одного гриба */
   function classify(embs){
+    if(!embs||!embs.length) throw new Error("Нет фото для анализа");
     const {D,text,protos,labels,meta}=data, nT=meta.ids.length;
     const q=new Float32Array(D); for(const e of embs)for(let i=0;i<D;i++)q[i]+=e[i];
-    let n=0;for(const v of q)n+=v*v;n=Math.sqrt(n);for(let i=0;i<D;i++)q[i]/=n;
+    let n=0;for(const v of q)n+=v*v;n=Math.sqrt(n);if(n===0) throw new Error("Пустой вектор признаков");for(let i=0;i<D;i++)q[i]/=n;
     const zs=new Float32Array(nT), knn=new Float32Array(nT).fill(-1);
     for(let k=0;k<nT;k++) zs[k]=dot(q,text,k*D);
     for(let p=0;p<labels.length;p++){const s=dot(q,protos,p*D);if(s>knn[labels[p]])knn[labels[p]]=s;}
